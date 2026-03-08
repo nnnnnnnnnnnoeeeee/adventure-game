@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" width="32" height="48">
+  <defs>
+    <style>
+      @keyframes rise1 {
+        0%   { transform: translate(0, 0)    scale(0.6); opacity:0.7; }
+        50%  { transform: translate(4px,-20px) scale(1.2); opacity:0.5; }
+        100% { transform: translate(2px,-40px) scale(1.8); opacity:0; }
+      }
+      @keyframes rise2 {
+        0%   { transform: translate(0, 0)     scale(0.5); opacity:0.6; }
+        50%  { transform: translate(-3px,-18px) scale(1.0); opacity:0.4; }
+        100% { transform: translate(-4px,-36px) scale(1.6); opacity:0; }
+      }
+      @keyframes rise3 {
+        0%   { transform: translate(0, 0)    scale(0.7); opacity:0.5; }
+        50%  { transform: translate(2px,-16px) scale(1.1); opacity:0.35; }
+        100% { transform: translate(0,-32px)  scale(1.5); opacity:0; }
+      }
+      .puff1 { animation: rise1 2.0s ease-out infinite; }
+      .puff2 { animation: rise2 2.4s ease-out infinite 0.6s; }
+      .puff3 { animation: rise3 1.8s ease-out infinite 1.1s; }
+    </style>
+  </defs>
+  <!-- Base smoke source -->
+  <ellipse cx="16" cy="46" rx="6" ry="3" fill="rgba(160,150,140,0.5)"/>
+  <!-- Smoke puffs -->
+  <g class="puff1">
+    <ellipse cx="16" cy="38" rx="8" ry="6" fill="rgba(180,170,160,0.55)"/>
+  </g>
+  <g class="puff2">
+    <ellipse cx="16" cy="34" rx="7" ry="5" fill="rgba(190,185,175,0.5)"/>
+  </g>
+  <g class="puff3">
+    <ellipse cx="16" cy="30" rx="9" ry="7" fill="rgba(200,195,188,0.45)"/>
+  </g>
+  <!-- Additional static wisps for visual context -->
+  <ellipse cx="16" cy="40" rx="5" ry="4" fill="rgba(170,160,150,0.3)"/>
+</svg>

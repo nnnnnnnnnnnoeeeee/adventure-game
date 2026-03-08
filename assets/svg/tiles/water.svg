@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 72" width="128" height="72">
+  <defs>
+    <linearGradient id="wBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5A9BF5"/>
+      <stop offset="50%" stop-color="#3A7BD5"/>
+      <stop offset="100%" stop-color="#2258A8"/>
+    </linearGradient>
+    <radialGradient id="wShine" cx="35%" cy="30%" r="45%">
+      <stop offset="0%" stop-color="rgba(180,220,255,0.45)"/>
+      <stop offset="100%" stop-color="rgba(30,80,180,0)"/>
+    </radialGradient>
+    <clipPath id="wClip">
+      <polygon points="64,0 128,32 64,64 0,32"/>
+    </clipPath>
+    <style>
+      @keyframes ripple1 {
+        0%,100% { transform: scaleX(1) translateX(0); opacity:0.5; }
+        50% { transform: scaleX(1.08) translateX(2px); opacity:0.8; }
+      }
+      @keyframes ripple2 {
+        0%,100% { transform: scaleX(1) translateX(0); opacity:0.35; }
+        50% { transform: scaleX(0.94) translateX(-3px); opacity:0.6; }
+      }
+      .r1 { animation: ripple1 3s ease-in-out infinite; }
+      .r2 { animation: ripple2 4s ease-in-out infinite 0.8s; }
+      .r3 { animation: ripple1 2.5s ease-in-out infinite 1.5s; }
+    </style>
+  </defs>
+  <!-- No walls for water (depth=0) but subtle edge shadow -->
+  <polygon points="0,32 64,64 64,69 0,37" fill="#1C4A8A" opacity="0.5"/>
+  <polygon points="128,32 64,64 64,69 128,37" fill="#1C4A8A" opacity="0.3"/>
+  <!-- Base -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="url(#wBase)"/>
+  <!-- Animated ripples -->
+  <g clip-path="url(#wClip)">
+    <ellipse class="r1" cx="64" cy="32" rx="28" ry="8" fill="none" stroke="rgba(180,220,255,0.5)" stroke-width="1.2"/>
+    <ellipse class="r2" cx="50" cy="24" rx="16" ry="5" fill="none" stroke="rgba(200,230,255,0.4)" stroke-width="0.8"/>
+    <ellipse class="r3" cx="78" cy="40" rx="14" ry="4" fill="none" stroke="rgba(160,210,255,0.4)" stroke-width="0.8"/>
+    <!-- Static highlights -->
+    <line x1="30" y1="30" x2="52" y2="24" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="70" y1="42" x2="90" y2="36" stroke="rgba(255,255,255,0.25)" stroke-width="1" stroke-linecap="round"/>
+    <line x1="55" y1="16" x2="68" y2="13" stroke="rgba(255,255,255,0.35)" stroke-width="0.8" stroke-linecap="round"/>
+  </g>
+  <!-- Shine -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="url(#wShine)"/>
+  <polygon points="64,0 128,32 64,64 0,32" fill="none" stroke="rgba(30,80,200,0.3)" stroke-width="0.6"/>
+</svg>

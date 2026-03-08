@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 140" width="128" height="140">
+  <!-- 1x1 temple, buildH=76, tile-top at (64,76) -->
+  <!-- Roof: 64,0 128,32 64,64 0,32 | LeftWall: 0,32 64,64 64,140 0,108 | RightWall: 128,32 64,64 64,140 128,108 -->
+  <defs>
+    <linearGradient id="tmRoof" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#E8D890"/>
+      <stop offset="50%" stop-color="#C0A860"/>
+      <stop offset="100%" stop-color="#907840"/>
+    </linearGradient>
+    <linearGradient id="tmWallL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C8C0A0"/>
+      <stop offset="100%" stop-color="#E0D8B8"/>
+    </linearGradient>
+    <linearGradient id="tmWallR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#908870"/>
+      <stop offset="100%" stop-color="#C0B890"/>
+    </linearGradient>
+    <radialGradient id="tmDome" cx="40%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="#F0E8C0"/>
+      <stop offset="60%" stop-color="#C8B870"/>
+      <stop offset="100%" stop-color="#907840"/>
+    </radialGradient>
+    <filter id="tmGlow">
+      <feGaussianBlur stdDeviation="2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Shadow -->
+  <ellipse cx="64" cy="136" rx="42" ry="6" fill="rgba(0,0,0,0.22)"/>
+  <!-- Walls -->
+  <polygon points="0,32 64,64 64,140 0,108" fill="url(#tmWallL)"/>
+  <polygon points="128,32 64,64 64,140 128,108" fill="url(#tmWallR)"/>
+  <!-- Columns left face (4 columns) -->
+  <g fill="#B0A880">
+    <rect x="8" y="58" width="7" height="50" rx="1"/>
+    <rect x="22" y="64" width="7" height="50" rx="1"/>
+    <rect x="36" y="70" width="7" height="50" rx="1"/>
+    <rect x="50" y="76" width="7" height="50" rx="1"/>
+  </g>
+  <!-- Column bases and capitals -->
+  <g fill="#C8C090">
+    <rect x="6" y="56" width="11" height="4" rx="0.5"/>
+    <rect x="20" y="62" width="11" height="4" rx="0.5"/>
+    <rect x="34" y="68" width="11" height="4" rx="0.5"/>
+    <rect x="48" y="74" width="11" height="4" rx="0.5"/>
+    <rect x="6" y="104" width="11" height="4" rx="0.5"/>
+    <rect x="20" y="110" width="11" height="4" rx="0.5"/>
+    <rect x="34" y="116" width="11" height="4" rx="0.5"/>
+    <rect x="48" y="122" width="11" height="4" rx="0.5"/>
+  </g>
+  <!-- Columns right face (3 columns) -->
+  <g fill="#807858">
+    <rect x="78" y="72" width="7" height="44" rx="1"/>
+    <rect x="92" y="66" width="7" height="44" rx="1"/>
+    <rect x="106" y="60" width="7" height="44" rx="1"/>
+  </g>
+  <!-- Doorway -->
+  <rect x="50" y="100" width="28" height="40" rx="1" fill="#5A4820"/>
+  <path d="M50,100 Q64,86 78,100" fill="#6A5828"/>
+  <!-- Roof base -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="url(#tmRoof)"/>
+  <!-- Dome -->
+  <ellipse cx="64" cy="26" rx="32" ry="18" fill="url(#tmDome)"/>
+  <ellipse cx="64" cy="22" rx="32" ry="16" fill="url(#tmDome)" opacity="0.6"/>
+  <!-- Dome highlight -->
+  <ellipse cx="54" cy="16" rx="12" ry="6" fill="rgba(255,255,255,0.25)"/>
+  <!-- Spire -->
+  <line x1="64" y1="4" x2="64" y2="-18" stroke="#C0A040" stroke-width="2.5"/>
+  <circle cx="64" cy="-18" r="4" fill="#E8C050"/>
+  <circle cx="64" cy="-18" r="2" fill="#FFE080"/>
+  <!-- Star/cross on spire -->
+  <line x1="58" y1="-14" x2="70" y2="-14" stroke="#E8C050" stroke-width="1.5"/>
+  <!-- Outline -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="none" stroke="rgba(100,80,30,0.3)" stroke-width="0.8"/>
+</svg>

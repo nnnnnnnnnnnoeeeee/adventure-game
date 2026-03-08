@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 104" width="128" height="104">
+  <!-- 1x1 hut, buildH=40, tile-top at (64,40) -->
+  <defs>
+    <linearGradient id="hWallL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6B4520"/>
+      <stop offset="100%" stop-color="#8A5A2C"/>
+    </linearGradient>
+    <linearGradient id="hWallR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4A3015"/>
+      <stop offset="100%" stop-color="#6A4020"/>
+    </linearGradient>
+    <linearGradient id="hRoof" x1="0%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%" stop-color="#A08040"/>
+      <stop offset="50%" stop-color="#7A6030"/>
+      <stop offset="100%" stop-color="#504020"/>
+    </linearGradient>
+    <pattern id="hWoodPat" width="6" height="40" patternUnits="userSpaceOnUse">
+      <rect width="6" height="40" fill="none"/>
+      <line x1="3" y1="0" x2="3" y2="40" stroke="rgba(0,0,0,0.12)" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="thatchPat" width="8" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <line x1="0" y1="2.5" x2="8" y2="2.5" stroke="rgba(100,70,10,0.25)" stroke-width="1.2"/>
+    </pattern>
+  </defs>
+  <!-- Shadow -->
+  <ellipse cx="64" cy="100" rx="38" ry="6" fill="rgba(0,0,0,0.22)"/>
+  <!-- Walls -->
+  <polygon points="0,32 64,64 64,104 0,72" fill="url(#hWallL)"/>
+  <polygon points="0,32 64,64 64,104 0,72" fill="url(#hWoodPat)" opacity="0.35"/>
+  <polygon points="128,32 64,64 64,104 128,72" fill="url(#hWallR)"/>
+  <polygon points="128,32 64,64 64,104 128,72" fill="url(#hWoodPat)" opacity="0.3"/>
+  <!-- Windows -->
+  <rect x="14" y="58" width="16" height="12" rx="1" fill="rgba(255,220,130,0.8)"/>
+  <line x1="22" y1="58" x2="22" y2="70" stroke="rgba(60,30,0,0.5)" stroke-width="0.8"/>
+  <line x1="14" y1="64" x2="30" y2="64" stroke="rgba(60,30,0,0.5)" stroke-width="0.8"/>
+  <!-- Door -->
+  <rect x="52" y="80" width="24" height="24" rx="2" fill="#3A2010"/>
+  <rect x="54" y="82" width="8" height="12" rx="1" fill="#2A1808"/>
+  <rect x="66" y="82" width="8" height="12" rx="1" fill="#2A1808"/>
+  <!-- Roof (thatched) -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="url(#hRoof)"/>
+  <polygon points="64,0 128,32 64,64 0,32" fill="url(#thatchPat)" opacity="0.5"/>
+  <!-- Roof ridge -->
+  <line x1="64" y1="0" x2="0" y2="32" stroke="rgba(60,40,10,0.5)" stroke-width="1.5"/>
+  <line x1="64" y1="0" x2="128" y2="32" stroke="rgba(60,40,10,0.3)" stroke-width="1.5"/>
+  <!-- Chimney -->
+  <rect x="82" y="12" width="10" height="22" fill="#6A5030"/>
+  <rect x="80" y="9" width="14" height="5" fill="#505030"/>
+  <!-- Outline -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="none" stroke="rgba(40,20,0,0.3)" stroke-width="0.8"/>
+  <line x1="0" y1="32" x2="0" y2="72" stroke="rgba(30,15,0,0.4)" stroke-width="0.5"/>
+  <line x1="128" y1="32" x2="128" y2="72" stroke="rgba(20,10,0,0.4)" stroke-width="0.5"/>
+</svg>

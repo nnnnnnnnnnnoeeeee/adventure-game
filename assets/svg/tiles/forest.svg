@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 72" width="128" height="72">
+  <defs>
+    <linearGradient id="fGnd" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3A7030"/>
+      <stop offset="100%" stop-color="#1E4A12"/>
+    </linearGradient>
+    <radialGradient id="fCanopy" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#3A8A28"/>
+      <stop offset="60%" stop-color="#286018"/>
+      <stop offset="100%" stop-color="#1A4010"/>
+    </radialGradient>
+    <clipPath id="fClip">
+      <polygon points="64,0 128,32 64,64 0,32"/>
+    </clipPath>
+  </defs>
+  <polygon points="0,32 64,64 64,72 0,40" fill="#183010"/>
+  <polygon points="128,32 64,64 64,72 128,40" fill="#1E3E15"/>
+  <line x1="64" y1="64" x2="64" y2="72" stroke="rgba(0,0,0,0.4)" stroke-width="0.8"/>
+  <!-- Ground base -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="url(#fGnd)"/>
+  <!-- Dense canopy overlay -->
+  <g clip-path="url(#fClip)">
+    <!-- Multiple overlapping tree canopies -->
+    <circle cx="64" cy="20" r="22" fill="#2A7020" opacity="0.9"/>
+    <circle cx="40" cy="32" r="18" fill="#245C18" opacity="0.85"/>
+    <circle cx="88" cy="32" r="18" fill="#286820" opacity="0.85"/>
+    <circle cx="56" cy="44" r="15" fill="#20541A" opacity="0.8"/>
+    <circle cx="72" cy="44" r="15" fill="#236018" opacity="0.8"/>
+    <!-- Lighter tops (light hitting canopy) -->
+    <circle cx="60" cy="16" r="11" fill="#3A9030" opacity="0.6"/>
+    <circle cx="38" cy="28" r="9" fill="#2E7820" opacity="0.5"/>
+    <circle cx="88" cy="26" r="10" fill="#358028" opacity="0.55"/>
+    <!-- Bright highlights -->
+    <ellipse cx="56" cy="13" rx="6" ry="4" fill="rgba(100,220,60,0.25)"/>
+    <ellipse cx="85" cy="22" rx="5" ry="3" fill="rgba(100,200,50,0.2)"/>
+    <!-- Shadowed gaps (depth) -->
+    <circle cx="64" cy="36" r="6" fill="rgba(0,0,0,0.25)"/>
+    <circle cx="48" cy="42" r="4" fill="rgba(0,0,0,0.2)"/>
+    <circle cx="80" cy="42" r="4" fill="rgba(0,0,0,0.2)"/>
+  </g>
+  <polygon points="64,0 128,32 64,64 0,32" fill="none" stroke="rgba(0,0,0,0.25)" stroke-width="0.6"/>
+</svg>

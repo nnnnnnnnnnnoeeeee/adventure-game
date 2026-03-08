@@ -1,0 +1,15 @@
+{
+  "name": "aether-empire",
+  "version": "1.0.0",
+  "description": "Jeu de stratégie de civilisation 2D isométrique",
+  "type": "module",
+  "scripts": {
+    "start": "npx serve -l 3000 .",
+    "dev": "npx vite --port 3000",
+    "preview": "npx http-server . -p 3000 -c-1"
+  },
+  "devDependencies": {
+    "serve": "^14.0.0",
+    "vite": "^5.0.0"
+  }
+}

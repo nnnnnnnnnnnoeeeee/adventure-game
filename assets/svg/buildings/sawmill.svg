@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 136" width="192" height="136">
+  <!-- 2x1, buildH=40, tile-top at (64,40) -->
+  <!-- Roof: 64,0 192,64 128,96 0,32 -->
+  <!-- LeftWall: 0,32 128,96 128,136 0,72 -->
+  <!-- RightWall: 192,64 128,96 128,136 192,104 -->
+  <defs>
+    <linearGradient id="smRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B08040"/>
+      <stop offset="50%" stop-color="#8A6030"/>
+      <stop offset="100%" stop-color="#604820"/>
+    </linearGradient>
+    <linearGradient id="smWallL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7A5028"/>
+      <stop offset="100%" stop-color="#9A6A38"/>
+    </linearGradient>
+    <linearGradient id="smWallR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#503518"/>
+      <stop offset="100%" stop-color="#7A5028"/>
+    </linearGradient>
+    <pattern id="logPat" width="6" height="30" patternUnits="userSpaceOnUse">
+      <line x1="3" y1="0" x2="3" y2="30" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <!-- Shadow -->
+  <ellipse cx="96" cy="132" rx="72" ry="7" fill="rgba(0,0,0,0.22)"/>
+  <!-- Walls -->
+  <polygon points="0,32 128,96 128,136 0,72" fill="url(#smWallL)"/>
+  <polygon points="0,32 128,96 128,136 0,72" fill="url(#logPat)" opacity="0.3"/>
+  <polygon points="192,64 128,96 128,136 192,104" fill="url(#smWallR)"/>
+  <!-- Log pile on left wall -->
+  <g transform="translate(15, 80)">
+    <ellipse cx="0" cy="8" rx="10" ry="4" fill="#5A3515"/>
+    <ellipse cx="12" cy="6" rx="10" ry="4" fill="#6A4020"/>
+    <ellipse cx="24" cy="9" rx="9" ry="4" fill="#5A3515"/>
+    <ellipse cx="6" cy="2" rx="9" ry="3.5" fill="#7A5028"/>
+    <ellipse cx="18" cy="0" rx="9" ry="3.5" fill="#8A6030"/>
+  </g>
+  <!-- Roof -->
+  <polygon points="64,0 192,64 128,96 0,32" fill="url(#smRoof)"/>
+  <!-- Chimney with smoke -->
+  <rect x="116" y="20" width="14" height="30" fill="#5A4020"/>
+  <rect x="113" y="17" width="20" height="6" fill="#404030"/>
+  <!-- Saw wheel detail on roof -->
+  <circle cx="80" cy="50" r="20" fill="none" stroke="#6A4818" stroke-width="3" opacity="0.6"/>
+  <circle cx="80" cy="50" r="20" fill="none" stroke="#C08040" stroke-width="1"/>
+  <!-- Saw teeth around wheel -->
+  <g stroke="#D0A040" stroke-width="1.5" opacity="0.7">
+    <line x1="80" y1="30" x2="80" y2="24"/>
+    <line x1="93" y1="35" x2="97" y2="30"/>
+    <line x1="98" y1="48" x2="104" y2="47"/>
+    <line x1="93" y1="62" x2="97" y2="67"/>
+    <line x1="80" y1="68" x2="80" y2="74"/>
+    <line x1="67" y1="62" x2="63" y2="67"/>
+    <line x1="62" y1="48" x2="56" y2="47"/>
+    <line x1="67" y1="35" x2="63" y2="30"/>
+  </g>
+  <!-- Wheel hub -->
+  <circle cx="80" cy="50" r="5" fill="#8A6030"/>
+  <circle cx="80" cy="50" r="2" fill="#C09050"/>
+  <!-- Outline -->
+  <polygon points="64,0 192,64 128,96 0,32" fill="none" stroke="rgba(50,25,0,0.25)" stroke-width="0.8"/>
+</svg>

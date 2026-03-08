@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÆTHER EMPIRE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- HUD -->
+  <div id="hud">
+    <div id="hud-resources">
+      <span class="res" id="res-food">🌾 <span class="val">100</span>/<span class="max">500</span></span>
+      <span class="res" id="res-wood">🪵 <span class="val">80</span></span>
+      <span class="res" id="res-stone">⛏️ <span class="val">50</span></span>
+      <span class="res" id="res-iron">⚙️ <span class="val">0</span></span>
+      <span class="res" id="res-gold">💰 <span class="val">200</span></span>
+      <span class="res" id="res-happiness">😊 <span class="val">60</span>%</span>
+    </div>
+    <div id="hud-info">
+      <span id="hud-pop">👥 <span class="val">0</span>/<span class="max">0</span></span>
+      <span id="hud-age" class="age-badge">🏛️ Âge de Pierre</span>
+      <span id="hud-research">🔬 <span class="val">Aucune recherche</span></span>
+      <span id="hud-turn">⏱️ Tour: <span class="val">0</span></span>
+    </div>
+    <div id="hud-buttons">
+      <button id="btn-build" class="hud-btn">⚒️ Construire</button>
+      <button id="btn-tech" class="hud-btn">🔬 Recherche</button>
+      <button id="btn-quests" class="hud-btn">📜 Quêtes</button>
+      <button id="btn-save" class="hud-btn">💾 Sauvegarder</button>
+      <button id="btn-pause" class="hud-btn">⏸️ Pause</button>
+      <button id="btn-end-turn" class="hud-btn hud-btn-endturn">⏩ Fin de Tour</button>
+    </div>
+    <div id="hud-timer-wrap">
+      <div id="hud-timer-bar"></div>
+      <span id="hud-timer-label">Tour auto : <span id="hud-timer-val">30s</span></span>
+    </div>
+  </div>
+
+  <!-- Canvas principal -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Panneau de construction -->
+  <div id="build-menu" class="panel hidden">
+    <div class="panel-header">
+      <h2>⚒️ Construction</h2>
+      <button class="close-btn" data-panel="build-menu">✕</button>
+    </div>
+    <div id="build-tabs" class="tab-bar">
+      <button class="tab active" data-cat="production">Production</button>
+      <button class="tab" data-cat="residential">Résidentiel</button>
+      <button class="tab" data-cat="military">Militaire</button>
+      <button class="tab" data-cat="special">Spécial</button>
+    </div>
+    <div id="build-list"></div>
+  </div>
+
+  <!-- Arbre technologique -->
+  <div id="tech-panel" class="panel hidden">
+    <div class="panel-header">
+      <h2>🔬 Arbre Technologique</h2>
+      <button class="close-btn" data-panel="tech-panel">✕</button>
+    </div>
+    <div id="tech-research-info">
+      <span>Points de recherche : <strong id="tech-points">0</strong></span>
+      <span>Recherche active : <strong id="tech-active">Aucune</strong></span>
+    </div>
+    <div id="tech-tree-container">
+      <svg id="tech-svg"></svg>
+    </div>
+  </div>
+
+  <!-- Panneau d'info (bâtiment/unité sélectionné) -->
+  <div id="info-panel" class="panel hidden">
+    <div class="panel-header">
+      <h2 id="info-name">Sélection</h2>
+      <button class="close-btn" data-panel="info-panel">✕</button>
+    </div>
+    <div id="info-content"></div>
+    <div id="info-actions"></div>
+  </div>
+
+  <!-- Panneau quêtes -->
+  <div id="quests-panel" class="panel hidden">
+    <div class="panel-header">
+      <h2>📜 Quêtes</h2>
+      <button class="close-btn" data-panel="quests-panel">✕</button>
+    </div>
+    <div id="quests-list"></div>
+  </div>
+
+  <!-- Interface de combat -->
+  <div id="combat-ui" class="hidden">
+    <canvas id="combat-canvas"></canvas>
+    <div id="combat-hud">
+      <div id="combat-player-info">
+        <h3>Vos Forces</h3>
+        <div id="player-units-list"></div>
+      </div>
+      <div id="combat-controls">
+        <p id="combat-status">Au combat !</p>
+        <button id="btn-end-turn-combat" class="hud-btn">Fin de tour →</button>
+        <button id="btn-retreat" class="hud-btn danger">Battre en retraite</button>
+      </div>
+      <div id="combat-enemy-info">
+        <h3>Forces Ennemies</h3>
+        <div id="enemy-units-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimap -->
+  <div id="minimap-container">
+    <div id="minimap-title">Carte</div>
+    <canvas id="minimap" width="160" height="160"></canvas>
+  </div>
+
+  <!-- Notifications toast -->
+  <div id="notifications"></div>
+
+  <!-- Modal générique -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-box">
+      <div id="modal-header">
+        <h2 id="modal-title"></h2>
+        <button id="modal-close">✕</button>
+      </div>
+      <div id="modal-body"></div>
+      <div id="modal-footer"></div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

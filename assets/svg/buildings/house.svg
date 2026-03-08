@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 120" width="128" height="120">
+  <!-- 1x1 house, buildH=56, tile-top at (64,56) -->
+  <!-- Geometry with buildH=56: Roof=64,0 128,32 64,64 0,32 | LeftWall=0,32 64,64 64,120 0,88 | RightWall=128,32 64,64 64,120 128,88 -->
+  <defs>
+    <linearGradient id="hsWallL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8A7A60"/>
+      <stop offset="100%" stop-color="#A89070"/>
+    </linearGradient>
+    <linearGradient id="hsWallR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#604E38"/>
+      <stop offset="100%" stop-color="#8A7050"/>
+    </linearGradient>
+    <linearGradient id="hsRoof" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#C8604A"/>
+      <stop offset="45%" stop-color="#A04838"/>
+      <stop offset="100%" stop-color="#703028"/>
+    </linearGradient>
+    <pattern id="stonePat" width="12" height="8" patternUnits="userSpaceOnUse">
+      <rect width="12" height="8" fill="none"/>
+      <rect x="0" y="0" width="11" height="3.5" rx="0.5" fill="rgba(255,255,255,0.05)"/>
+      <rect x="6" y="4" width="5" height="3.5" rx="0.5" fill="rgba(255,255,255,0.04)"/>
+      <rect x="0" y="4" width="5" height="3.5" rx="0.5" fill="rgba(0,0,0,0.06)"/>
+    </pattern>
+    <filter id="hsDrop"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="rgba(0,0,0,0.35)"/></filter>
+  </defs>
+  <!-- Shadow -->
+  <ellipse cx="64" cy="116" rx="40" ry="6" fill="rgba(0,0,0,0.22)"/>
+  <!-- Walls -->
+  <polygon points="0,32 64,64 64,120 0,88" fill="url(#hsWallL)"/>
+  <polygon points="0,32 64,64 64,120 0,88" fill="url(#stonePat)" opacity="0.5"/>
+  <polygon points="128,32 64,64 64,120 128,88" fill="url(#hsWallR)"/>
+  <polygon points="128,32 64,64 64,120 128,88" fill="url(#stonePat)" opacity="0.4"/>
+  <!-- Windows left face -->
+  <rect x="8" y="62" width="14" height="12" rx="1" fill="rgba(255,230,140,0.85)"/>
+  <line x1="15" y1="62" x2="15" y2="74" stroke="rgba(40,20,0,0.6)" stroke-width="0.8"/>
+  <line x1="8" y1="68" x2="22" y2="68" stroke="rgba(40,20,0,0.6)" stroke-width="0.8"/>
+  <rect x="8" y="62" width="14" height="12" rx="1" fill="none" stroke="rgba(80,50,20,0.6)" stroke-width="1"/>
+  <!-- Windows right face -->
+  <rect x="100" y="60" width="14" height="12" rx="1" fill="rgba(255,220,120,0.7)"/>
+  <line x1="107" y1="60" x2="107" y2="72" stroke="rgba(40,20,0,0.5)" stroke-width="0.8"/>
+  <rect x="100" y="60" width="14" height="12" rx="1" fill="none" stroke="rgba(80,50,20,0.5)" stroke-width="1"/>
+  <!-- Door -->
+  <rect x="50" y="90" width="28" height="30" rx="2" fill="#4A2E14"/>
+  <path d="M50,90 Q64,78 78,90" fill="#5A3818"/>
+  <circle cx="75" cy="106" r="2.5" fill="#C09030"/>
+  <!-- Pitched roof (gable) -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="url(#hsRoof)" filter="url(#hsDrop)"/>
+  <!-- Roof tile pattern lines -->
+  <g stroke="rgba(60,20,15,0.3)" stroke-width="0.7">
+    <line x1="64" y1="0" x2="128" y2="32"/>
+    <line x1="64" y1="0" x2="0" y2="32"/>
+    <line x1="80" y1="8" x2="112" y2="24"/>
+    <line x1="48" y1="8" x2="16" y2="24"/>
+    <line x1="96" y1="16" x2="112" y2="24"/>
+    <line x1="32" y1="16" x2="16" y2="24"/>
+  </g>
+  <!-- Chimney -->
+  <rect x="92" y="8" width="12" height="28" fill="#706050"/>
+  <rect x="90" y="5" width="16" height="5" fill="#504840"/>
+  <!-- Outline -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="none" stroke="rgba(80,40,20,0.3)" stroke-width="0.8"/>
+</svg>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 178" width="256" height="178">
+  <!-- 2x2, buildH=50, tile-top at (128,50) -->
+  <!-- Roof: 128,0 256,64 128,128 0,64 -->
+  <!-- LeftWall: 0,64 128,128 128,178 0,114 -->
+  <!-- RightWall: 256,64 128,128 128,178 256,114 -->
+  <defs>
+    <linearGradient id="brRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8A8078"/>
+      <stop offset="50%" stop-color="#706860"/>
+      <stop offset="100%" stop-color="#504840"/>
+    </linearGradient>
+    <linearGradient id="brWallL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6A6050"/>
+      <stop offset="100%" stop-color="#8A8068"/>
+    </linearGradient>
+    <linearGradient id="brWallR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#484038"/>
+      <stop offset="100%" stop-color="#6A6050"/>
+    </linearGradient>
+    <pattern id="brStone" width="16" height="10" patternUnits="userSpaceOnUse">
+      <rect width="16" height="10" fill="none"/>
+      <rect x="0" y="0" width="15" height="4.5" rx="0.5" fill="rgba(255,255,255,0.04)"/>
+      <rect x="8" y="5" width="7" height="4.5" rx="0.5" fill="rgba(255,255,255,0.03)"/>
+      <rect x="0" y="5" width="7" height="4.5" rx="0.5" fill="rgba(0,0,0,0.05)"/>
+    </pattern>
+    <filter id="brDrop"><feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="rgba(0,0,0,0.4)"/></filter>
+  </defs>
+  <!-- Shadow -->
+  <ellipse cx="128" cy="174" rx="90" ry="8" fill="rgba(0,0,0,0.25)"/>
+  <!-- Walls -->
+  <polygon points="0,64 128,128 128,178 0,114" fill="url(#brWallL)"/>
+  <polygon points="0,64 128,128 128,178 0,114" fill="url(#brStone)" opacity="0.5"/>
+  <polygon points="256,64 128,128 128,178 256,114" fill="url(#brWallR)"/>
+  <polygon points="256,64 128,128 128,178 256,114" fill="url(#brStone)" opacity="0.4"/>
+  <!-- Wall windows -->
+  <rect x="20" y="110" width="20" height="14" rx="1" fill="rgba(180,150,100,0.4)"/>
+  <path d="M20,110 Q30,102 40,110" fill="#706050"/>
+  <rect x="50" y="120" width="20" height="14" rx="1" fill="rgba(180,150,100,0.35)"/>
+  <path d="M50,120 Q60,112 70,120" fill="#706050"/>
+  <rect x="190" y="108" width="20" height="14" rx="1" fill="rgba(130,110,75,0.4)"/>
+  <path d="M190,108 Q200,100 210,108" fill="#504838"/>
+  <!-- Gate -->
+  <path d="M102,148 L102,178 L154,178 L154,148 Q128,130 102,148Z" fill="#3A3028"/>
+  <path d="M110,155 Q128,140 146,155 L146,178 L110,178Z" fill="#252018"/>
+  <!-- Iron bars on gate -->
+  <g stroke="#808080" stroke-width="1.5">
+    <line x1="118" y1="148" x2="118" y2="178"/>
+    <line x1="128" y1="144" x2="128" y2="178"/>
+    <line x1="138" y1="148" x2="138" y2="178"/>
+    <line x1="110" y1="165" x2="146" y2="165"/>
+  </g>
+  <!-- Roof with battlements -->
+  <polygon points="128,0 256,64 128,128 0,64" fill="url(#brRoof)" filter="url(#brDrop)"/>
+  <!-- Battlements (merlons) around roof perimeter -->
+  <g fill="#605848">
+    <!-- Top-left edge battlements -->
+    <rect x="0" y="58" width="12" height="12" rx="1"/>
+    <rect x="20" y="50" width="12" height="12" rx="1"/>
+    <rect x="40" y="42" width="12" height="12" rx="1"/>
+    <rect x="60" y="34" width="12" height="12" rx="1"/>
+    <rect x="80" y="26" width="12" height="12" rx="1"/>
+    <rect x="100" y="18" width="12" height="12" rx="1"/>
+    <!-- Top-right edge battlements -->
+    <rect x="244" y="58" width="12" height="12" rx="1"/>
+    <rect x="224" y="50" width="12" height="12" rx="1"/>
+    <rect x="204" y="42" width="12" height="12" rx="1"/>
+    <rect x="184" y="34" width="12" height="12" rx="1"/>
+    <rect x="164" y="26" width="12" height="12" rx="1"/>
+    <rect x="144" y="18" width="12" height="12" rx="1"/>
+  </g>
+  <!-- Central tower/keep on roof -->
+  <rect x="104" y="20" width="48" height="52" fill="#7A7060"/>
+  <polygon points="128,0 156,22 100,22" fill="#8A8070"/>
+  <!-- Tower battlements -->
+  <g fill="#6A6050">
+    <rect x="104" y="14" width="8" height="10" rx="1"/>
+    <rect x="116" y="10" width="8" height="10" rx="1"/>
+    <rect x="128" y="8" width="8" height="10" rx="1"/>
+    <rect x="140" y="10" width="8" height="10" rx="1"/>
+    <rect x="148" y="14" width="8" height="10" rx="1"/>
+  </g>
+  <!-- Flag -->
+  <line x1="128" y1="0" x2="128" y2="-14" stroke="#888" stroke-width="1.5"/>
+  <polygon points="128,-14 148,-8 128,-2" fill="#C03030"/>
+  <!-- Outline -->
+  <polygon points="128,0 256,64 128,128 0,64" fill="none" stroke="rgba(40,35,30,0.3)" stroke-width="0.8"/>
+</svg>

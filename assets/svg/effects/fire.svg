@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 48" width="32" height="48">
+  <defs>
+    <radialGradient id="fCore" cx="50%" cy="80%" r="60%">
+      <stop offset="0%" stop-color="#FFF080"/>
+      <stop offset="30%" stop-color="#FF9010"/>
+      <stop offset="70%" stop-color="#E03000"/>
+      <stop offset="100%" stop-color="rgba(180,20,0,0)"/>
+    </radialGradient>
+    <radialGradient id="fOuter" cx="50%" cy="70%" r="65%">
+      <stop offset="0%" stop-color="#FF6000" stop-opacity="0.8"/>
+      <stop offset="60%" stop-color="#C02000" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="rgba(100,0,0,0)"/>
+    </radialGradient>
+    <style>
+      @keyframes flicker {
+        0%   { transform: scaleX(1)   scaleY(1)   translateY(0);   }
+        20%  { transform: scaleX(1.08) scaleY(0.96) translateY(1px); }
+        40%  { transform: scaleX(0.94) scaleY(1.05) translateY(-1px);}
+        60%  { transform: scaleX(1.06) scaleY(0.97) translateY(0px); }
+        80%  { transform: scaleX(0.97) scaleY(1.03) translateY(1px); }
+        100% { transform: scaleX(1)   scaleY(1)   translateY(0);   }
+      }
+      @keyframes innerFlicker {
+        0%,100% { transform: scaleY(1) translateY(0); opacity:0.9; }
+        33%  { transform: scaleY(1.1) translateY(-2px); opacity:1; }
+        66%  { transform: scaleY(0.9) translateY(2px); opacity:0.8; }
+      }
+      .flame-outer { transform-origin: 16px 48px; animation: flicker 0.4s ease-in-out infinite; }
+      .flame-inner { transform-origin: 16px 48px; animation: innerFlicker 0.3s ease-in-out infinite 0.1s; }
+    </style>
+  </defs>
+  <!-- Ember glow at base -->
+  <ellipse cx="16" cy="46" rx="10" ry="3" fill="rgba(255,120,0,0.4)"/>
+  <!-- Outer flame -->
+  <g class="flame-outer">
+    <path d="M16,48 Q2,36 4,18 Q8,4 16,0 Q24,4 28,18 Q30,36 16,48Z" fill="url(#fOuter)"/>
+  </g>
+  <!-- Inner flame -->
+  <g class="flame-inner">
+    <path d="M16,48 Q6,38 8,22 Q12,10 16,6 Q20,10 24,22 Q26,38 16,48Z" fill="url(#fCore)"/>
+  </g>
+  <!-- Bright core -->
+  <ellipse cx="16" cy="36" rx="5" ry="8" fill="rgba(255,255,140,0.6)"/>
+  <!-- Sparks -->
+  <circle cx="10" cy="18" r="1.5" fill="#FFD050" opacity="0.8">
+    <animate attributeName="cy" values="18;8;18" dur="0.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.8;0;0.8" dur="0.8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="22" cy="12" r="1" fill="#FF8020" opacity="0.7">
+    <animate attributeName="cy" values="12;2;12" dur="0.6s" repeatCount="indefinite" begin="0.2s"/>
+    <animate attributeName="opacity" values="0.7;0;0.7" dur="0.6s" repeatCount="indefinite" begin="0.2s"/>
+  </circle>
+  <circle cx="16" cy="8" r="1.2" fill="#FFE060" opacity="0.9">
+    <animate attributeName="cy" values="8;-4;8" dur="0.7s" repeatCount="indefinite" begin="0.4s"/>
+    <animate attributeName="opacity" values="0.9;0;0.9" dur="0.7s" repeatCount="indefinite" begin="0.4s"/>
+  </circle>
+</svg>

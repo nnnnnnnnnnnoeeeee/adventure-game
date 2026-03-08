@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80" width="64" height="80">
+  <defs>
+    <radialGradient id="arHead" cx="42%" cy="35%" r="50%">
+      <stop offset="0%" stop-color="#D4A870"/>
+      <stop offset="100%" stop-color="#A87840"/>
+    </radialGradient>
+    <linearGradient id="arLeather" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8A6030"/>
+      <stop offset="100%" stop-color="#604020"/>
+    </linearGradient>
+  </defs>
+  <!-- Shadow -->
+  <ellipse cx="32" cy="76" rx="16" ry="5" fill="rgba(0,0,0,0.28)"/>
+  <!-- Legs -->
+  <rect x="26" y="56" width="7" height="20" rx="2" fill="#4A3820"/>
+  <rect x="34" y="56" width="7" height="20" rx="2" fill="#3A2C18"/>
+  <!-- Boots -->
+  <rect x="24" y="70" width="9" height="7" rx="1" fill="#2A1C10"/>
+  <rect x="34" y="70" width="9" height="7" rx="1" fill="#221610"/>
+  <!-- Quiver on back -->
+  <rect x="44" y="28" width="8" height="26" rx="2" fill="#6A4020"/>
+  <rect x="45" y="26" width="6" height="4" rx="1" fill="#8A5828"/>
+  <!-- Arrows in quiver -->
+  <g stroke="#C8A050" stroke-width="1">
+    <line x1="46" y1="24" x2="46" y2="30"/>
+    <line x1="49" y1="23" x2="49" y2="30"/>
+    <line x1="52" y1="24" x2="52" y2="30"/>
+  </g>
+  <!-- Body (leather armor) -->
+  <rect x="22" y="34" width="24" height="24" rx="3" fill="url(#arLeather)"/>
+  <!-- Leather straps -->
+  <line x1="34" y1="34" x2="34" y2="58" stroke="rgba(0,0,0,0.2)" stroke-width="1.5"/>
+  <line x1="22" y1="46" x2="46" y2="46" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+  <!-- Belt -->
+  <rect x="22" y="54" width="24" height="4" fill="#4A2A10"/>
+  <!-- Right arm drawing bow -->
+  <rect x="46" y="36" width="6" height="16" rx="2" fill="#7A5028" transform="rotate(-15, 49, 44)"/>
+  <!-- Left arm extended holding bow -->
+  <rect x="12" y="32" width="6" height="18" rx="2" fill="#7A5028" transform="rotate(20, 15, 41)"/>
+  <!-- Bow -->
+  <path d="M8,22 Q2,40 8,58" fill="none" stroke="#6A4010" stroke-width="3" stroke-linecap="round"/>
+  <path d="M8,22 Q4,40 8,58" fill="none" stroke="#8A6030" stroke-width="1.5"/>
+  <!-- Bowstring -->
+  <line x1="8" y1="22" x2="8" y2="58" stroke="#E0D0A0" stroke-width="0.8"/>
+  <!-- Arrow nocked -->
+  <line x1="8" y1="40" x2="44" y2="38" stroke="#C8A050" stroke-width="1.2"/>
+  <polygon points="44,38 40,35 40,41" fill="#C8A050"/>
+  <!-- Arrow fletching -->
+  <polygon points="10,40 8,36 12,38" fill="#CC4020"/>
+  <!-- Head -->
+  <ellipse cx="34" cy="22" rx="11" ry="12" fill="url(#arHead)"/>
+  <!-- Hood/cap -->
+  <path d="M23,22 Q23,10 34,8 Q45,10 45,22" fill="#4A3010"/>
+  <!-- Hood detail -->
+  <path d="M23,22 Q28,16 34,14 Q40,16 45,22" fill="#604018" opacity="0.5"/>
+  <!-- Eyes -->
+  <ellipse cx="30" cy="22" rx="2.5" ry="2" fill="#2A1808"/>
+  <ellipse cx="38" cy="22" rx="2.5" ry="2" fill="#2A1808"/>
+  <circle cx="30.8" cy="21.5" r="0.8" fill="rgba(255,255,255,0.6)"/>
+  <circle cx="38.8" cy="21.5" r="0.8" fill="rgba(255,255,255,0.6)"/>
+</svg>

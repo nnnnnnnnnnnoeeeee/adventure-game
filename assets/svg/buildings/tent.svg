@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 104" width="128" height="104">
+  <!-- 1x1, buildH=40, tile-top at (64,40) -->
+  <!-- Geometry: Roof=64,0 128,32 64,64 0,32 | LeftWall=0,32 64,64 64,104 0,72 | RightWall=128,32 64,64 64,104 128,72 -->
+  <defs>
+    <linearGradient id="tentLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7A5020"/>
+      <stop offset="100%" stop-color="#9A6A30"/>
+    </linearGradient>
+    <linearGradient id="tentRight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5A3A14"/>
+      <stop offset="100%" stop-color="#7A4A20"/>
+    </linearGradient>
+    <linearGradient id="tentRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C49050"/>
+      <stop offset="50%" stop-color="#A87038"/>
+      <stop offset="100%" stop-color="#7A5020"/>
+    </linearGradient>
+    <pattern id="tentPat" width="8" height="6" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="3" x2="8" y2="3" stroke="rgba(60,30,0,0.15)" stroke-width="1"/>
+    </pattern>
+    <filter id="tSh"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="rgba(0,0,0,0.4)"/></filter>
+  </defs>
+  <!-- Ground shadow -->
+  <ellipse cx="64" cy="100" rx="36" ry="6" fill="rgba(0,0,0,0.25)"/>
+  <!-- Walls -->
+  <polygon points="0,32 64,64 64,104 0,72" fill="url(#tentLeft)"/>
+  <polygon points="128,32 64,64 64,104 128,72" fill="url(#tentRight)"/>
+  <!-- Horizontal stitching lines on walls -->
+  <line x1="0" y1="42" x2="64" y2="74" stroke="rgba(60,30,0,0.2)" stroke-width="0.7"/>
+  <line x1="0" y1="52" x2="64" y2="84" stroke="rgba(60,30,0,0.2)" stroke-width="0.7"/>
+  <line x1="0" y1="62" x2="64" y2="94" stroke="rgba(60,30,0,0.2)" stroke-width="0.7"/>
+  <line x1="128" y1="42" x2="64" y2="74" stroke="rgba(30,10,0,0.2)" stroke-width="0.7"/>
+  <line x1="128" y1="52" x2="64" y2="84" stroke="rgba(30,10,0,0.2)" stroke-width="0.7"/>
+  <!-- Tent entrance flap -->
+  <polygon points="64,64 74,80 54,80" fill="#5A3010" opacity="0.7"/>
+  <!-- Roof -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="url(#tentRoof)" filter="url(#tSh)"/>
+  <polygon points="64,0 128,32 64,64 0,32" fill="url(#tentPat)" opacity="0.4"/>
+  <!-- Roof seams -->
+  <line x1="64" y1="0" x2="64" y2="64" stroke="rgba(80,40,0,0.35)" stroke-width="1.5"/>
+  <line x1="64" y1="0" x2="128" y2="32" stroke="rgba(80,40,0,0.2)" stroke-width="0.8"/>
+  <line x1="64" y1="0" x2="0" y2="32" stroke="rgba(80,40,0,0.2)" stroke-width="0.8"/>
+  <!-- Tent pole tip (peak) -->
+  <line x1="64" y1="0" x2="64" y2="-6" stroke="#8B6030" stroke-width="2"/>
+  <circle cx="64" cy="-7" r="3" fill="#C4A050"/>
+  <!-- Rope details -->
+  <line x1="64" y1="0" x2="20" y2="60" stroke="rgba(120,80,20,0.3)" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <line x1="64" y1="0" x2="108" y2="60" stroke="rgba(120,80,20,0.3)" stroke-width="0.8" stroke-dasharray="3,2"/>
+  <!-- Outline -->
+  <polygon points="64,0 128,32 64,64 0,32" fill="none" stroke="rgba(50,25,0,0.3)" stroke-width="0.8"/>
+</svg>
