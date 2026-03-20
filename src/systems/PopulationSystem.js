@@ -15,6 +15,7 @@ export class PopulationSystem {
   recalculateMax(buildings) {
     let max = 0;
     for (const building of buildings) {
+      if (building.owner !== 'player') continue;
       const def = BUILDINGS[building.typeId];
       if (!def) continue;
       const lvl = building.level;
@@ -32,7 +33,7 @@ export class PopulationSystem {
     const happiness = resources.happiness.amount;
 
     const foodOk = food > resources.food.consumption * 2;
-    const happyOk = happiness > 40;
+    const happyOk = happiness >= 50;
 
     if (foodOk && happyOk && this.population < this.maxPopulation) {
       const growthRate = happiness > 80

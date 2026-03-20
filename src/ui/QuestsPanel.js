@@ -9,12 +9,9 @@ export class QuestsPanel {
     this.panel = document.getElementById('quests-panel');
     this.listEl = document.getElementById('quests-list');
 
+    this._unsubs = [];
     document.getElementById('btn-quests').addEventListener('click', () => this.toggle());
     document.querySelector('.close-btn[data-panel="quests-panel"]')?.addEventListener('click', () => this.close());
-
-    eventBus.on('quest:completed', () => {
-      if (!this.panel.classList.contains('hidden')) this.render();
-    });
   }
 
   toggle() {
@@ -24,11 +21,16 @@ export class QuestsPanel {
 
   open() {
     this.panel.classList.remove('hidden');
+    eventBus.removeGroup(this._unsubs);
+    this._unsubs.push(eventBus.on('quest:completed', () => this.render()));
+    this._unsubs.push(eventBus.on('quest:updated',   () => this.render()));
     this.render();
+    eventBus.emit('panel:opened', { id: 'quests-panel' });
   }
 
   close() {
     this.panel.classList.add('hidden');
+    eventBus.removeGroup(this._unsubs);
   }
 
   render() {

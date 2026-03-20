@@ -73,7 +73,7 @@ export class Tile {
 
   getTerrainColor(time) {
     if (this.terrain.id === 'water') {
-      const phase = Math.sin(time * 0.001 + this._waterAnim);
+      const phase = Math.sin(time * 1.5 + this._waterAnim);
       const r = Math.floor(58 + phase * 8);
       const g = Math.floor(123 + phase * 5);
       const b = Math.floor(213 + phase * 8);

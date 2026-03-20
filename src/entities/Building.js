@@ -6,15 +6,21 @@ import { TILE_W, TILE_H } from '../world/IsometricGrid.js';
 import { Renderer } from '../engine/Renderer.js';
 
 export class Building {
-  constructor(id, typeId, col, row) {
+  constructor(id, typeId, col, row, owner = 'player') {
     this.id = id;
     this.typeId = typeId;
+    this.owner = owner;
     this.col = col;
     this.row = row;
     this.level = 1;
     this.selected = false;
     this._pulsePhase = Math.random() * Math.PI * 2;
-    this._smokeParticles = [];
+
+    // Détermination HP selon la taille ou base (ex: 2x2 = 500, capital 3x3 = 1000)
+    const def = this.def;
+    const baseSize = (def && def.size) ? def.size[0] * def.size[1] : 1;
+    this.maxHp = (def && def.id === 'capital') ? 1500 : baseSize * 150 + 100;
+    this.hp = this.maxHp;
   }
 
   get def() {
@@ -41,17 +47,14 @@ export class Building {
   }
 
   /** Rendu isométrique du bâtiment */
-  render(ctx, grid, isSelected, time) {
+  render(ctx, grid, isSelected, time, ghost = false, particles = null) {
+    if (ghost) ctx.globalAlpha = 0.5;
     const def = this.def;
     const [sw, sh] = def.size;
     const { x, y } = grid.tileToScreen(this.col, this.row);
 
     const hw = TILE_W / 2;
     const hh = TILE_H / 2;
-
-    // Base du bâtiment (empreinte isométrique)
-    const bw = sw * TILE_W;
-    const bh = sh * TILE_H;
 
     // Point haut-gauche de la zone occupée
     const baseX = x;
@@ -63,33 +66,35 @@ export class Building {
     this._drawBuilding(ctx, def, baseX, baseY, sw, sh, hw, hh, buildingH, isSelected, time);
 
     // Particules fumée pour bâtiments de production
-    if (def.category === 'production') {
-      this._updateSmoke(time);
-      this._drawSmoke(ctx, baseX + (sw - sh) * hw / 2, baseY - buildingH + 10);
+    if (def.category === 'production' && particles) {
+      if (Math.random() < 0.1) {
+        particles.createSmoke(baseX + (sw - sh) * hw / 2 + 10, baseY - buildingH + 5);
+      }
     }
+    if (ghost) ctx.globalAlpha = 1.0;
   }
 
   _drawBuilding(ctx, def, x, y, sw, sh, hw, hh, buildH, isSelected, time) {
     const color = def.color;
     const colorDark = Renderer.darken(color, 0.35);
-    const colorMid  = Renderer.darken(color, 0.18);
+    const colorMid = Renderer.darken(color, 0.18);
 
     // Empreinte sol (footprint)
     ctx.beginPath();
-    ctx.moveTo(x,              y);
-    ctx.lineTo(x + sw * hw,    y + sw * hh);
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + sw * hw, y + sw * hh);
     ctx.lineTo(x + (sw - sh) * hw, y + (sw + sh) * hh);
-    ctx.lineTo(x - sh * hw,    y + sh * hh);
+    ctx.lineTo(x - sh * hw, y + sh * hh);
     ctx.closePath();
     ctx.fillStyle = Renderer.darken(color, 0.5);
     ctx.fill();
 
     // Corps principal (face avant gauche)
     ctx.beginPath();
-    ctx.moveTo(x - sh * hw,           y + sh * hh);
-    ctx.lineTo(x + (sw - sh) * hw,    y + (sw + sh) * hh);
-    ctx.lineTo(x + (sw - sh) * hw,    y + (sw + sh) * hh - buildH);
-    ctx.lineTo(x - sh * hw,           y + sh * hh - buildH);
+    ctx.moveTo(x - sh * hw, y + sh * hh);
+    ctx.lineTo(x + (sw - sh) * hw, y + (sw + sh) * hh);
+    ctx.lineTo(x + (sw - sh) * hw, y + (sw + sh) * hh - buildH);
+    ctx.lineTo(x - sh * hw, y + sh * hh - buildH);
     ctx.closePath();
     ctx.fillStyle = colorDark;
     ctx.fill();
@@ -99,10 +104,10 @@ export class Building {
 
     // Corps principal (face avant droite)
     ctx.beginPath();
-    ctx.moveTo(x + (sw - sh) * hw,    y + (sw + sh) * hh);
-    ctx.lineTo(x + sw * hw,           y + sw * hh);
-    ctx.lineTo(x + sw * hw,           y + sw * hh - buildH);
-    ctx.lineTo(x + (sw - sh) * hw,    y + (sw + sh) * hh - buildH);
+    ctx.moveTo(x + (sw - sh) * hw, y + (sw + sh) * hh);
+    ctx.lineTo(x + sw * hw, y + sw * hh);
+    ctx.lineTo(x + sw * hw, y + sw * hh - buildH);
+    ctx.lineTo(x + (sw - sh) * hw, y + (sw + sh) * hh - buildH);
     ctx.closePath();
     ctx.fillStyle = colorMid;
     ctx.fill();
@@ -110,10 +115,10 @@ export class Building {
 
     // Toit (top face)
     ctx.beginPath();
-    ctx.moveTo(x,              y - buildH);
-    ctx.lineTo(x + sw * hw,    y + sw * hh - buildH);
+    ctx.moveTo(x, y - buildH);
+    ctx.lineTo(x + sw * hw, y + sw * hh - buildH);
     ctx.lineTo(x + (sw - sh) * hw, y + (sw + sh) * hh - buildH);
-    ctx.lineTo(x - sh * hw,    y + sh * hh - buildH);
+    ctx.lineTo(x - sh * hw, y + sh * hh - buildH);
     ctx.closePath();
     ctx.fillStyle = color;
     ctx.fill();
@@ -126,10 +131,10 @@ export class Building {
     if (isSelected) {
       const pulse = 0.5 + 0.5 * Math.sin(time * 0.004 + this._pulsePhase);
       ctx.beginPath();
-      ctx.moveTo(x,              y - buildH - 6);
-      ctx.lineTo(x + sw * hw,    y + sw * hh - buildH - 6);
-      ctx.lineTo(x + (sw-sh)*hw, y + (sw+sh)*hh - buildH - 6);
-      ctx.lineTo(x - sh * hw,    y + sh * hh - buildH - 6);
+      ctx.moveTo(x, y - buildH - 6);
+      ctx.lineTo(x + sw * hw, y + sw * hh - buildH - 6);
+      ctx.lineTo(x + (sw - sh) * hw, y + (sw + sh) * hh - buildH - 6);
+      ctx.lineTo(x - sh * hw, y + sh * hh - buildH - 6);
       ctx.closePath();
       ctx.strokeStyle = `rgba(232,184,75,${0.4 + pulse * 0.6})`;
       ctx.lineWidth = 2 + pulse * 2;
@@ -321,37 +326,6 @@ export class Building {
     }
   }
 
-  _updateSmoke(time) {
-    // Ajouter particules
-    if (Math.random() < 0.08) {
-      this._smokeParticles.push({
-        x: (Math.random() - 0.5) * 4,
-        y: 0,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: -0.6 - Math.random() * 0.4,
-        life: 1,
-        size: 3 + Math.random() * 4,
-      });
-    }
-    // Mettre à jour
-    this._smokeParticles = this._smokeParticles.filter(p => {
-      p.x += p.vx;
-      p.y += p.vy;
-      p.life -= 0.015;
-      p.size += 0.1;
-      return p.life > 0;
-    });
-  }
-
-  _drawSmoke(ctx, cx, cy) {
-    for (const p of this._smokeParticles) {
-      ctx.beginPath();
-      ctx.arc(cx + p.x, cy + p.y, p.size, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(180,180,180,${p.life * 0.4})`;
-      ctx.fill();
-    }
-  }
-
   serialize() {
     return {
       id: this.id,
@@ -359,12 +333,17 @@ export class Building {
       col: this.col,
       row: this.row,
       level: this.level,
+      owner: this.owner,
+      hp: this.hp,
+      maxHp: this.maxHp
     };
   }
 
   static deserialize(data) {
-    const b = new Building(data.id, data.typeId, data.col, data.row);
+    const b = new Building(data.id, data.typeId, data.col, data.row, data.owner || 'player');
     b.level = data.level || 1;
+    b.hp = data.hp ?? b.maxHp;
+    b.maxHp = data.maxHp ?? b.maxHp;
     return b;
   }
 }

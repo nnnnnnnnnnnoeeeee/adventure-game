@@ -15,18 +15,36 @@ export class AIPlayer {
     this.name = this._generateName();
 
     // Modificateurs selon difficulté
-    this.prodMultiplier = difficulty === 'easy' ? 1.0 : difficulty === 'normal' ? 1.2 : 1.5;
+    const DIFF = {
+      easy: { prod: 0.7, aggression: 0.05, hpBonus: 1.0, startUnits: 0, decisionInterval: 6 },
+      normal: { prod: 1.2, aggression: 0.30, hpBonus: 1.0, startUnits: 1, decisionInterval: 4 },
+      hard: { prod: 1.6, aggression: 0.65, hpBonus: 1.3, startUnits: 2, decisionInterval: 3 },
+      very_hard: { prod: 2.2, aggression: 0.90, hpBonus: 1.6, startUnits: 3, decisionInterval: 2 },
+    };
+    const cfg = DIFF[difficulty] || DIFF.normal;
+    this.prodMultiplier = cfg.prod;
+    this.aggression = cfg.aggression;
+    this._hpBonus = cfg.hpBonus;
+    this._startUnits = cfg.startUnits;
+    this._decisionInterval = cfg.decisionInterval;
+
+    if (behavior === 'military') this.aggression = Math.min(1, this.aggression + 0.2);
 
     // État interne
     this.resources = { food: 200, wood: 200, stone: 100, iron: 50, gold: 300 };
     this.army = [];
     this.age = 'stone';
     this.population = 30;
-    this.aggression = behavior === 'military' ? 0.7 : 0.3;
 
     this._lastDecision = Date.now();
     this._attitude = 'neutral'; // 'friendly' | 'neutral' | 'hostile'
     this._warCooldown = 0;
+
+    // Propriétés visuelles
+    this.civ = null; // Assigné dans main.js
+    this.color = behavior === 'builder' ? '#4499FF' : behavior === 'military' ? '#FF4444' : '#FFD040';
+    this.territory = null; // assigné depuis main.js : { col, row, size }
+    this._decisionTurn = 0;
   }
 
   _generateName() {
@@ -37,19 +55,38 @@ export class AIPlayer {
   /** Appeler à chaque tick pour produire des ressources */
   tickProduction() {
     const m = this.prodMultiplier;
-    this.resources.food  = Math.min(999, this.resources.food  + Math.floor(8  * m));
-    this.resources.wood  = Math.min(999, this.resources.wood  + Math.floor(6  * m));
-    this.resources.stone = Math.min(999, this.resources.stone + Math.floor(4  * m));
-    this.resources.iron  = Math.min(999, this.resources.iron  + Math.floor(3  * m));
-    this.resources.gold  = Math.min(9999,this.resources.gold  + Math.floor(10 * m));
-    this.population = Math.min(200, this.population + 1);
+    this.resources.food += Math.floor(10 * m);
+    this.resources.wood += Math.floor(8 * m);
+    this.resources.stone += Math.floor(6 * m);
+    this.resources.iron += Math.floor(4 * m);
+    this.resources.gold += Math.floor(15 * m);
+    this.population += Math.floor(2 * m);
+
+    // Évolution de l'ère AI selon le tour (plus simple que conditions pop/tech)
+    const turn = this._decisionTurn;
+    if (turn > 200) this.age = 'industrial';
+    else if (turn > 120) this.age = 'medieval';
+    else if (turn > 60) this.age = 'iron';
+    else if (turn > 20) this.age = 'bronze';
+
+    // Caps de ressources AI (plus généreux en hard)
+    const cap = this.difficulty === 'hard' ? 2000 : 1000;
+    if (this.resources.food > cap) this.resources.food = cap;
+    if (this.resources.wood > cap) this.resources.wood = cap;
+    if (this.resources.stone > cap) this.resources.stone = cap;
+    if (this.resources.iron > cap) this.resources.iron = cap;
   }
 
   /** Prise de décision IA */
-  makeDecision(playerResources, playerPopulation, diplomacy) {
-    const now = Date.now();
-    if (now - this._lastDecision < DECISION_INTERVAL) return null;
-    this._lastDecision = now;
+  makeDecision(playerResources, playerPopulation, diplomacy, turn) {
+    if (turn !== undefined) {
+      if (turn - this._decisionTurn < this._decisionInterval) return null;
+      this._decisionTurn = turn;
+    } else {
+      const now = Date.now();
+      if (now - this._lastDecision < DECISION_INTERVAL) return null;
+      this._lastDecision = now;
+    }
     if (this._warCooldown > 0) this._warCooldown--;
 
     const actions = [];
@@ -77,7 +114,7 @@ export class AIPlayer {
 
   _decideBuilding() {
     this.population = Math.min(200, this.population + 5);
-    return { type: 'build', result: 'AI construit un bâtiment.' };
+    return null; // Building is handled by buildOnTurn()
   }
 
   _decideMilitary(playerRes, playerPop, diplomacy) {
@@ -85,21 +122,32 @@ export class AIPlayer {
     const isAtWar = rel?.state === 'war';
 
     // Entraîner une unité si assez de ressources
-    if (this.resources.food >= 30 && this.army.length < 5) {
+    const maxArmy = isAtWar ? (this.difficulty === 'hard' ? 8 : 6) : 4;
+    if (this.resources.food >= 40 && this.army.length < maxArmy) {
       const era = this.age;
-      const available = Object.values(UNIT_TYPES).filter(u => u.era === era);
+      let available = Object.values(UNIT_TYPES).filter(u => u.era === era || u.era === 'stone');
+      
+      // Ajouter l'unité unique si débloquée (Ère Fer+)
+      if (this.civ?.uniqueUnit && ['iron', 'medieval', 'industrial'].includes(era)) {
+        available.push(UNIT_TYPES[this.civ.uniqueUnit]);
+      }
+
       if (available.length > 0) {
         const unitType = available[Math.floor(Math.random() * available.length)];
-        this.resources.food -= unitType.cost.food || 0;
-        this.resources.iron -= unitType.cost.iron || 0;
-        const unit = new Unit(unitType.id, `ai_${this.id}`);
-        this.army.push(unit);
-        return { type: 'recruit', unitType: unitType.id };
+        if (this.resources.food >= (unitType.cost.food || 0)) {
+          this.resources.food -= unitType.cost.food || 0;
+          this.resources.iron -= unitType.cost.iron || 0;
+          this.resources.gold -= unitType.cost.gold || 0;
+          const unit = new Unit(unitType.id, `ai_${this.id}`);
+          this.army.push(unit);
+          return { type: 'recruit', unitType: unitType.id, aiId: this.id };
+        }
       }
     }
 
     // Décider d'attaquer si agressif et assez fort
-    if (this.army.length >= 3 && this._warCooldown === 0) {
+    const minArmy = this.difficulty === 'very_hard' ? 1 : 2;
+    if (this.army.length >= minArmy && this._warCooldown === 0) {
       if (Math.random() < this.aggression && !isAtWar) {
         this._warCooldown = 3;
         return { type: 'attack', aiId: this.id };
@@ -114,7 +162,7 @@ export class AIPlayer {
 
     // Proposer ce que l'IA a en excès
     const offer = {};
-    const want  = {};
+    const want = {};
 
     if (this.resources.wood > 400) {
       offer.wood = 50;
@@ -130,6 +178,33 @@ export class AIPlayer {
     return { type: 'trade_offer', aiId: this.id, offer, want };
   }
 
+  /** Ajoute un bâtiment tous les 8 tours dans le territoire */
+  buildOnTurn(turn, world, BuildingClass, buildingsData) {
+    if (!this.territory || !world || !BuildingClass || !buildingsData) return;
+    const interval = this.difficulty === 'hard' ? 6 : 8;
+    if (turn % interval !== 0) return;
+
+    // Priorisation intelligente
+    let typeId = 'house';
+    if (this.resources.food < 100) typeId = 'farm_basic';
+    else if (this.army.length < 2) typeId = 'barracks_1';
+    else if (this.resources.stone < 50) typeId = 'quarry';
+    else if (this.resources.iron < 30) typeId = 'forge';
+    else {
+      const choices = ['house', 'market', 'tower', 'sawmill'];
+      typeId = choices[Math.floor(Math.random() * choices.length)];
+    }
+
+    const t = this.territory;
+    const col = t.col + 1 + Math.floor(Math.random() * (t.size - 2));
+    const row = t.row + 1 + Math.floor(Math.random() * (t.size - 2));
+
+    const def = buildingsData[typeId];
+    if (def && world.canPlaceBuilding(col, row, def)) {
+      world.placeBuilding(col, row, def, BuildingClass, `ai_${this.id}`);
+    }
+  }
+
   /** Génère une armée pour un combat */
   generateBattleArmy() {
     const era = this.age;
@@ -140,10 +215,8 @@ export class AIPlayer {
       const type = available[Math.floor(Math.random() * available.length)];
       const unit = new Unit(type.id, `ai_${this.id}`);
       // Bonus difficulté
-      if (this.difficulty === 'hard') {
-        unit.hp = Math.floor(unit.hp * 1.3);
-        unit.maxHp = unit.hp;
-      }
+      unit.hp = Math.floor(unit.hp * this._hpBonus);
+      unit.maxHp = unit.hp;
       unit.combatRow = i;
       army.push(unit);
     }

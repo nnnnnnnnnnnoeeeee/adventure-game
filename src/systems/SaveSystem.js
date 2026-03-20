@@ -28,6 +28,9 @@ export class SaveSystem {
         quests: this.game.quests.serialize(),
         world: this.game.world.serialize(),
         army: this.game.army.map(u => u.serialize()),
+        unlockedUnits: Array.from(this.game.unlockedUnits),
+        builtWonders:  Array.from(this.game._builtWonders),
+        events:        this.game.events.serialize(),
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
       eventBus.emit('notification', { message: '💾 Partie sauvegardée.', type: 'success' });

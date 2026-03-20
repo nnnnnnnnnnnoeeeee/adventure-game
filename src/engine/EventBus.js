@@ -35,6 +35,15 @@ export class EventBus {
   clear() {
     this._listeners.clear();
   }
+
+  /** Remove all listeners added via returned unsubscribe functions */
+  removeGroup(unsubs) {
+    if (!unsubs) return;
+    for (const unsub of unsubs) {
+      if (typeof unsub === 'function') unsub();
+    }
+    unsubs.length = 0;
+  }
 }
 
 export const eventBus = new EventBus();

@@ -7,6 +7,7 @@ import { TerrainGenerator } from './TerrainGenerator.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { Renderer } from '../engine/Renderer.js';
 import { TILE_SPRITES } from '../data/sprites.js';
+import { Building } from '../entities/Building.js';
 
 export class World {
   constructor() {
@@ -27,18 +28,22 @@ export class World {
     for (let col = 0; col < GRID_COLS; col++) {
       this.tiles.push([]);
       for (let row = 0; row < GRID_ROWS; row++) {
-        this.tiles[col].push(new Tile(col, row, terrainMap[col][row]));
+        const terrainId = terrainMap[col] ? terrainMap[col][row] : 'grass';
+        this.tiles[col].push(new Tile(col, row, terrainId));
       }
     }
   }
 
   getTile(col, row) {
-    if (col < 0 || col >= GRID_COLS || row < 0 || row >= GRID_ROWS) return null;
-    return this.tiles[col][row];
+    if (this.tiles && this.tiles[col] && this.tiles[col][row]) {
+      return this.tiles[col][row];
+    }
+    return null;
   }
 
   /** Vérifie si un bâtiment peut être placé à (col, row) */
   canPlaceBuilding(col, row, buildingDef) {
+    if (!buildingDef || !buildingDef.size) return false;
     const [sw, sh] = buildingDef.size;
     for (let dc = 0; dc < sw; dc++) {
       for (let dr = 0; dr < sh; dr++) {
@@ -50,12 +55,12 @@ export class World {
   }
 
   /** Place un bâtiment (retourne l'ID ou null) */
-  placeBuilding(col, row, buildingDef, BuildingClass) {
+  placeBuilding(col, row, buildingDef, BuildingClass, owner = 'player') {
     if (!this.canPlaceBuilding(col, row, buildingDef)) return null;
 
     const id = ++this._buildingIdCounter;
     const [sw, sh] = buildingDef.size;
-    const building = new BuildingClass(id, buildingDef.id, col, row);
+    const building = new BuildingClass(id, buildingDef.id, col, row, owner);
 
     this.buildings.set(id, building);
 
@@ -97,29 +102,149 @@ export class World {
     return Array.from(this.buildings.values()).map(b => b.serialize());
   }
 
+  setupAITerritories(aiPlayers) {
+    this._aiPlayers = aiPlayers;
+  }
+
+  renderAITerritories(ctx, aiPlayers) {
+    if (!aiPlayers) return;
+    for (const ai of aiPlayers) {
+      if (!ai.territory) continue;
+      const { col: tc, row: tr, size } = ai.territory;
+      const color = ai.color;
+
+      const r = parseInt(color.slice(1, 3), 16);
+      const g = parseInt(color.slice(3, 5), 16);
+      const b = parseInt(color.slice(5, 7), 16);
+
+      // Teinte des tiles du territoire
+      for (let dc = 0; dc < size; dc++) {
+        for (let dr = 0; dr < size; dr++) {
+          const tile = this.tiles[tc + dc]?.[tr + dr];
+          if (!tile) continue;
+          const { x, y } = this.grid.tileToScreen(tc + dc, tr + dr);
+          const hw = TILE_W / 2;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + hw, y + TILE_H / 2);
+          ctx.lineTo(x, y + TILE_H);
+          ctx.lineTo(x - hw, y + TILE_H / 2);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(${r},${g},${b},0.12)`;
+          ctx.fill();
+        }
+      }
+
+      // Bordure en pointillés autour du territoire
+      const corners = [
+        this.grid.tileToScreen(tc, tr),
+        this.grid.tileToScreen(tc + size, tr),
+        this.grid.tileToScreen(tc + size, tr + size),
+        this.grid.tileToScreen(tc, tr + size),
+      ];
+      const hw = TILE_W / 2, hh = TILE_H / 2;
+      ctx.strokeStyle = `rgba(${r},${g},${b},0.5)`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(corners[0].x, corners[0].y + hh);
+      ctx.lineTo(corners[1].x, corners[1].y + hh);
+      ctx.lineTo(corners[2].x, corners[2].y + hh);
+      ctx.lineTo(corners[3].x, corners[3].y + hh);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Label du nom de la civilisation (au centre-ville)
+      const capCol = tc + 2, capRow = tr + 2;
+      const capScreen = this.grid.tileToScreen(capCol, capRow);
+
+      ctx.save();
+      ctx.font = 'bold 11px Cinzel, serif';
+      ctx.fillStyle = color;
+      ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+      ctx.lineWidth = 3;
+      ctx.textAlign = 'center';
+      const labelX = capScreen.x;
+      const labelY = capScreen.y - 28;
+      ctx.strokeText(ai.name, labelX, labelY);
+      ctx.fillText(ai.name, labelX, labelY);
+      ctx.restore();
+    }
+  }
+
+  /** Mise à jour des entités du monde (Unités) */
+  update(dt, playerArmy = [], aiPlayers = []) {
+    for (const unit of playerArmy) {
+      unit.update(dt, this.grid);
+    }
+    for (const ai of aiPlayers) {
+      for (const unit of ai.army) {
+        unit.update(dt, this.grid);
+      }
+    }
+  }
+
   /** Rendu de la carte */
-  render(ctx, camera, selectedBuilding, placementMode, mouseWorldPos, time) {
+  render(ctx, camera, selectedBuilding, placementMode, mouseWorldPos, time, aiPlayers, playerArmy = [], selectedUnit = null) {
     this._time = time;
 
     // Tri painter's algorithm : rendu row+col croissant
-    for (let depth = 0; depth < GRID_COLS + GRID_ROWS - 1; depth++) {
-      for (let col = 0; col < GRID_COLS; col++) {
+    const cols = this.tiles.length;
+    const rows = cols > 0 ? this.tiles[0].length : 0;
+
+    for (let depth = 0; depth < cols + rows - 1; depth++) {
+      for (let col = 0; col < cols; col++) {
         const row = depth - col;
-        if (row < 0 || row >= GRID_ROWS) continue;
+        if (row < 0 || row >= rows) continue;
         const tile = this.tiles[col][row];
-        this._renderTile(ctx, tile, time);
+        if (tile) this._renderTile(ctx, tile, time);
       }
     }
 
-    // Rendu bâtiments dans l'ordre de profondeur
-    const buildingsArr = Array.from(this.buildings.values());
-    buildingsArr.sort((a, b) => {
-      const da = BUILDINGS[a.typeId];
-      const db = BUILDINGS[b.typeId];
-      return (a.col + da.size[0] - 1 + a.row + da.size[1] - 1) - (b.col + db.size[0] - 1 + b.row + db.size[1] - 1);
-    });
-    for (const building of buildingsArr) {
-      building.render(ctx, this.grid, selectedBuilding?.id === building.id, time);
+    // Territoires IA
+    this.renderAITerritories(ctx, aiPlayers);
+
+    // Récupération de toutes les entités dynamiques (bâtiments + unités)
+    const renderables = [];
+
+    // Bâtiments
+    for (const building of this.buildings.values()) {
+      const def = BUILDINGS[building.typeId];
+      // Profondeur du bâtiment (basée sur son coin inférieur le plus bas)
+      const depth = building.col + def.size[0] - 1 + building.row + def.size[1] - 1;
+      renderables.push({ type: 'building', entity: building, depth });
+    }
+
+    // Unités Joueur
+    for (const unit of playerArmy) {
+      if (unit.worldX !== undefined && unit.hp > 0) {
+        renderables.push({ type: 'unit', entity: unit, depth: unit.col + unit.row });
+      }
+    }
+
+    // Unités IA
+    if (aiPlayers) {
+      for (const ai of aiPlayers) {
+        for (const unit of ai.army) {
+          if (unit.worldX !== undefined && unit.hp > 0) {
+            renderables.push({ type: 'unit', entity: unit, depth: unit.col + unit.row });
+          }
+        }
+      }
+    }
+
+    // Tri (Painter's algorithm)
+    renderables.sort((a, b) => a.depth - b.depth);
+
+    // Rendu
+    for (const item of renderables) {
+      if (item.type === 'building') {
+        item.entity.render(ctx, this.grid, selectedBuilding?.id === item.entity.id, time, false, this.game.particles);
+      } else if (item.type === 'unit') {
+        const isSel = (selectedUnit && selectedUnit.id === item.entity.id);
+        item.entity.render(ctx, this.grid, isSel, time);
+      }
     }
 
     // Prévisualisation placement
@@ -149,7 +274,8 @@ export class World {
           ctx.fill();
         }
         // Décorations (arbres, rochers…)
-        if (tile.buildingId === null) this._drawTileDecoration(ctx, tile, x, y, hw, hh);
+        const sway = Math.sin(time * 0.8 + tile.col * 0.5 + tile.row * 0.3) * 5;
+        if (tile.buildingId === null) this._drawTileDecoration(ctx, tile, x, y, hw, hh, sway);
         return;
       }
     }
@@ -162,9 +288,9 @@ export class World {
 
     // Face top (losange)
     ctx.beginPath();
-    ctx.moveTo(x,      y);
+    ctx.moveTo(x, y);
     ctx.lineTo(x + hw, y + hh);
-    ctx.lineTo(x,      y + TILE_H);
+    ctx.lineTo(x, y + TILE_H);
     ctx.lineTo(x - hw, y + hh);
     ctx.closePath();
     ctx.fillStyle = topColor;
@@ -174,8 +300,8 @@ export class World {
       // Face gauche
       ctx.beginPath();
       ctx.moveTo(x - hw, y + hh);
-      ctx.lineTo(x,      y + TILE_H);
-      ctx.lineTo(x,      y + TILE_H + depth);
+      ctx.lineTo(x, y + TILE_H);
+      ctx.lineTo(x, y + TILE_H + depth);
       ctx.lineTo(x - hw, y + hh + depth);
       ctx.closePath();
       ctx.fillStyle = leftColor;
@@ -183,10 +309,10 @@ export class World {
 
       // Face droite
       ctx.beginPath();
-      ctx.moveTo(x,      y + TILE_H);
+      ctx.moveTo(x, y + TILE_H);
       ctx.lineTo(x + hw, y + hh);
       ctx.lineTo(x + hw, y + hh + depth);
-      ctx.lineTo(x,      y + TILE_H + depth);
+      ctx.lineTo(x, y + TILE_H + depth);
       ctx.closePath();
       ctx.fillStyle = rightColor;
       ctx.fill();
@@ -194,9 +320,9 @@ export class World {
 
     // Bordure subtile
     ctx.beginPath();
-    ctx.moveTo(x,      y);
+    ctx.moveTo(x, y);
     ctx.lineTo(x + hw, y + hh);
-    ctx.lineTo(x,      y + TILE_H);
+    ctx.lineTo(x, y + TILE_H);
     ctx.lineTo(x - hw, y + hh);
     ctx.closePath();
     ctx.strokeStyle = 'rgba(0,0,0,0.2)';
@@ -211,9 +337,9 @@ export class World {
     // Highlight sélection/placement
     if (tile.highlighted) {
       ctx.beginPath();
-      ctx.moveTo(x,      y);
+      ctx.moveTo(x, y);
       ctx.lineTo(x + hw, y + hh);
-      ctx.lineTo(x,      y + TILE_H);
+      ctx.lineTo(x, y + TILE_H);
       ctx.lineTo(x - hw, y + hh);
       ctx.closePath();
       ctx.fillStyle = tile.validPlacement
@@ -224,7 +350,7 @@ export class World {
   }
 
   // ── DÉCORATIONS ────────────────────────────────────────────────────
-  _drawTileDecoration(ctx, tile, x, y, hw, hh) {
+  _drawTileDecoration(ctx, tile, x, y, hw, hh, sway = 0) {
     // Centre de la tile en screen space
     const tcx = x;
     const tcy = y + hh;
@@ -234,7 +360,7 @@ export class World {
         for (const off of tile._decorOffsets) {
           const tx = tcx + off.dx * hw * 0.75;
           const ty = tcy + off.dy * hh * 1.2;
-          this._drawTree(ctx, tx, ty, 9 * tile._decorSize);
+          this._drawTree(ctx, tx, ty, 9 * tile._decorSize, sway);
         }
         break;
       case 'mountain':
@@ -247,50 +373,55 @@ export class World {
       case 'grass':
         if (tile._decorSize > 1.1) {
           const off = tile._decorOffsets[0];
-          this._drawGrassTuft(ctx, tcx + off.dx * hw * 0.5, tcy + off.dy * hh * 0.8);
+          this._drawGrassTuft(ctx, tcx + off.dx * hw * 0.5, tcy + off.dy * hh * 0.8, sway);
         }
         break;
       case 'fertile':
         for (const off of tile._decorOffsets.slice(0, 2)) {
-          this._drawFlower(ctx, tcx + off.dx * hw * 0.55, tcy + off.dy * hh * 0.8, tile.col, tile.row);
+          this._drawFlower(ctx, tcx + off.dx * hw * 0.55, tcy + off.dy * hh * 0.8, tile.col, tile.row, sway);
         }
         break;
       case 'desert':
         if (tile._decorSize > 1.2) {
           const off = tile._decorOffsets[0];
-          this._drawCactus(ctx, tcx + off.dx * hw * 0.4, tcy + off.dy * hh * 0.6);
+          this._drawCactus(ctx, tcx + off.dx * hw * 0.4, tcy + off.dy * hh * 0.6, sway);
         }
         break;
     }
   }
 
-  _drawTree(ctx, cx, cy, size) {
+  _drawTree(ctx, cx, cy, size, sway = 0) {
     // Ombre au sol
     ctx.beginPath();
     ctx.ellipse(cx, cy + 3, size * 0.55, size * 0.18, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
     ctx.fill();
-    // Tronc
+
+    // Appliquer le sway au feuillage
+    const sx = cx + sway;
+
+    // Tronc (fixé au sol)
     ctx.fillStyle = '#5C3A1E';
     ctx.fillRect(cx - 2, cy - size * 0.3, 4, size * 0.38);
+
     // Feuillage bas (plus sombre)
     ctx.beginPath();
-    ctx.arc(cx, cy - size * 0.42, size * 0.58, 0, Math.PI * 2);
+    ctx.arc(sx, cy - size * 0.42, size * 0.58, 0, Math.PI * 2);
     ctx.fillStyle = '#1A4018';
     ctx.fill();
     // Feuillage milieu
     ctx.beginPath();
-    ctx.arc(cx - size * 0.05, cy - size * 0.62, size * 0.46, 0, Math.PI * 2);
-    ctx.fillStyle = '#2D6A28';
+    ctx.arc(sx - size * 0.05, cy - size * 0.62, size * 0.46, 0, Math.PI * 2);
+    ctx.fillStyle = '#2D6A28'; 
     ctx.fill();
     // Feuillage haut
     ctx.beginPath();
-    ctx.arc(cx, cy - size * 0.82, size * 0.3, 0, Math.PI * 2);
+    ctx.arc(sx, cy - size * 0.82, size * 0.3, 0, Math.PI * 2);
     ctx.fillStyle = '#3D8030';
     ctx.fill();
     // Reflet lumineux
     ctx.beginPath();
-    ctx.arc(cx - size * 0.22, cy - size * 0.85, size * 0.15, 0, Math.PI * 2);
+    ctx.arc(sx - size * 0.22, cy - size * 0.85, size * 0.15, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(100,210,80,0.32)';
     ctx.fill();
   }
@@ -325,65 +456,45 @@ export class World {
     }
   }
 
-  _drawGrassTuft(ctx, cx, cy) {
+  _drawGrassTuft(ctx, cx, cy, sway = 0) {
+    ctx.strokeStyle = '#4D7A2C';
     ctx.lineWidth = 1.5;
-    const blades = [[-5, -11, -3, -6], [-2, -13, 0, -6], [2, -12, 4, -6], [5, -10, 3, -6]];
-    const bladeColors = ['#6DBF44', '#52A030', '#6DBF44', '#4FA028'];
-    for (let i = 0; i < blades.length; i++) {
-      const [bx, by, ex, ey] = blades[i];
+    const sx = cx + sway * 0.5;
+    for (let i = -2; i <= 2; i += 2) {
       ctx.beginPath();
-      ctx.moveTo(cx + ex, cy - ey * 0.1);
-      ctx.quadraticCurveTo(cx + bx * 0.5, cy + by * 0.6, cx + bx, cy + by);
-      ctx.strokeStyle = bladeColors[i];
+      ctx.moveTo(cx + i, cy);
+      ctx.quadraticCurveTo(cx + i + sway, cy - 6, sx + i * 1.5, cy - 10);
       ctx.stroke();
     }
   }
 
-  _drawFlower(ctx, cx, cy, col, row) {
-    const colors = ['#FF7070', '#FFD060', '#FF90B0', '#80D870'];
-    const color = colors[(col * 3 + row * 7) & 3];
+  _drawFlower(ctx, cx, cy, col, row, sway = 0) {
+    const hue = (col * 31 + row * 17) % 360;
+    const sx = cx + sway * 0.4;
     // Tige
+    ctx.strokeStyle = '#2D5A1B';
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
-    ctx.lineTo(cx, cy - 9);
-    ctx.strokeStyle = '#4A8030';
-    ctx.lineWidth = 1.5;
+    ctx.lineTo(sx, cy - 6);
     ctx.stroke();
     // Pétales
+    ctx.fillStyle = `hsl(${hue}, 70%, 60%)`;
     ctx.beginPath();
-    ctx.arc(cx, cy - 9, 4, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-    // Centre
-    ctx.beginPath();
-    ctx.arc(cx, cy - 9, 1.8, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFE060';
+    ctx.arc(sx, cy - 7, 2.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  _drawCactus(ctx, cx, cy) {
-    // Corps principal
-    ctx.fillStyle = '#4A8040';
-    ctx.fillRect(cx - 4, cy - 22, 8, 22);
-    // Bras gauche
-    ctx.fillRect(cx - 12, cy - 16, 8, 5);
-    ctx.fillRect(cx - 12, cy - 22, 5, 8);
-    // Bras droit
-    ctx.fillRect(cx + 4, cy - 14, 8, 5);
-    ctx.fillRect(cx + 7, cy - 20, 5, 8);
-    // Contour foncé
-    ctx.strokeStyle = '#2A5020';
-    ctx.lineWidth = 0.5;
-    ctx.strokeRect(cx - 4, cy - 22, 8, 22);
-    // Épines
-    ctx.strokeStyle = '#C8D090';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 4; i++) {
-      ctx.beginPath();
-      ctx.moveTo(cx + 4, cy - 5 - i * 5);
-      ctx.lineTo(cx + 8, cy - 3 - i * 5);
-      ctx.stroke();
-    }
+  _drawCactus(ctx, cx, cy, sway = 0) {
+    const sx = cx + sway * 0.3;
+    ctx.fillStyle = '#2D5A1B';
+    // Tronc
+    ctx.fillRect(cx - 2, cy - 12, 4, 12);
+    // Bras (un peu de sway sur les bras aussi)
+    ctx.fillRect(sx - 6, cy - 8, 4, 2);
+    ctx.fillRect(sx - 6, cy - 11, 2, 5);
+    ctx.fillRect(sx + 2, cy - 10, 4, 2);
+    ctx.fillRect(sx + 4, cy - 14, 2, 6);
   }
 
   _renderPlacementPreview(ctx, buildingDef, mouseWorldPos) {
@@ -408,6 +519,17 @@ export class World {
         }
       }
     }
+
+    // Ghost building rendering
+    if (canPlace) {
+      if (!this._ghostBuilding || this._ghostBuilding.typeId !== buildingDef.id) {
+        this._ghostBuilding = new Building('ghost', buildingDef.id, col, row, 'player');
+      }
+      this._ghostBuilding.col = col;
+      this._ghostBuilding.row = row;
+      this._ghostBuilding.render(ctx, this.grid, false, this._time, true);
+    }
+
     return { col, row, canPlace };
   }
 
@@ -436,7 +558,7 @@ export class World {
     for (const bData of data.buildings) {
       const def = BUILDINGS[bData.typeId];
       if (!def) continue;
-      const building = new BuildingClass(bData.id, bData.typeId, bData.col, bData.row);
+      const building = new BuildingClass(bData.id, bData.typeId, bData.col, bData.row, bData.owner || 'player');
       building.level = bData.level || 1;
       this.buildings.set(bData.id, building);
       const [sw, sh] = def.size;

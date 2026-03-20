@@ -1,43 +1,128 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ÆTHER EMPIRE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="styles/main.css" />
 </head>
+
 <body>
   <!-- HUD -->
   <div id="hud">
-    <div id="hud-resources">
-      <span class="res" id="res-food">🌾 <span class="val">100</span>/<span class="max">500</span></span>
-      <span class="res" id="res-wood">🪵 <span class="val">80</span></span>
-      <span class="res" id="res-stone">⛏️ <span class="val">50</span></span>
-      <span class="res" id="res-iron">⚙️ <span class="val">0</span></span>
-      <span class="res" id="res-gold">💰 <span class="val">200</span></span>
-      <span class="res" id="res-happiness">😊 <span class="val">60</span>%</span>
+
+    <!-- Ligne 1 : Ressources -->
+    <div id="hud-row-res">
+      <div id="hud-resources">
+
+        <div class="res" id="res-food">
+          <span class="res-icon">🌾</span>
+          <div class="res-body">
+            <span class="res-main"><span class="val">100</span><span class="res-sep">/</span><span
+                class="max">500</span></span>
+            <span class="res-prod" id="res-food-prod">+0</span>
+          </div>
+        </div>
+
+        <div class="res" id="res-wood">
+          <span class="res-icon">🪵</span>
+          <div class="res-body">
+            <span class="res-main"><span class="val">80</span></span>
+            <span class="res-prod" id="res-wood-prod">+0</span>
+          </div>
+        </div>
+
+        <div class="res" id="res-stone">
+          <span class="res-icon">⛏️</span>
+          <div class="res-body">
+            <span class="res-main"><span class="val">50</span></span>
+            <span class="res-prod" id="res-stone-prod">+0</span>
+          </div>
+        </div>
+
+        <div class="res" id="res-iron">
+          <span class="res-icon">⚙️</span>
+          <div class="res-body">
+            <span class="res-main"><span class="val">0</span></span>
+            <span class="res-prod" id="res-iron-prod">+0</span>
+          </div>
+        </div>
+
+        <div class="res" id="res-gold">
+          <span class="res-icon">💰</span>
+          <div class="res-body">
+            <span class="res-main"><span class="val">200</span></span>
+            <span class="res-prod" id="res-gold-prod">+5</span>
+          </div>
+        </div>
+
+        <div class="res res-happiness" id="res-happiness">
+          <span class="res-icon">😊</span>
+          <div class="res-body">
+            <span class="res-main"><span class="val">60</span><span class="res-sep">%</span></span>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="hud-divider-v"></div>
+
+      <div id="hud-status">
+        <div id="hud-pop" class="status-chip">
+          <span class="status-icon">👥</span>
+          <span class="val">0</span><span class="status-sep">/</span><span class="max">0</span>
+        </div>
+        <div id="hud-age" class="age-badge">🏛️ Âge de Pierre</div>
+        <div id="hud-research-wrap" class="status-chip research-chip">
+          <span class="status-icon">🔬</span>
+          <span id="hud-research-name" class="val">Aucune</span>
+          <div id="hud-research-bar-wrap">
+            <div id="hud-research-bar"></div>
+          </div>
+        </div>
+        <div id="hud-turn" class="status-chip">
+          <span class="status-icon">⏱️</span>Tour&nbsp;<span class="val">0</span>
+        </div>
+        <div id="hud-objective" class="status-chip"
+          style="background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.5);">
+          <span class="status-icon">🏆</span>Obj: <span class="val">Survivre</span>
+        </div>
+      </div>
     </div>
-    <div id="hud-info">
-      <span id="hud-pop">👥 <span class="val">0</span>/<span class="max">0</span></span>
-      <span id="hud-age" class="age-badge">🏛️ Âge de Pierre</span>
-      <span id="hud-research">🔬 <span class="val">Aucune recherche</span></span>
-      <span id="hud-turn">⏱️ Tour: <span class="val">0</span></span>
+
+    <!-- Ligne 2 : Actions -->
+    <div id="hud-row-actions">
+      <div id="hud-btn-group-main">
+        <button id="btn-build" class="hud-btn">⚒️ Construire</button>
+        <button id="btn-tech" class="hud-btn">🔬 Recherche</button>
+        <button id="btn-quests" class="hud-btn">📜 Quêtes</button>
+        <div class="btn-group-sep"></div>
+        <button id="btn-army" class="hud-btn">⚔️ Armée</button>
+        <button id="btn-diplomacy" class="hud-btn">🕊️ Diplomatie</button>
+      </div>
+      <div id="hud-btn-group-right">
+        <button id="btn-restart" class="hud-btn hud-btn-icon" title="Recommencer">🔄</button>
+        <button id="btn-save" class="hud-btn hud-btn-icon" title="Sauvegarder">💾</button>
+        <button id="btn-pause" class="hud-btn hud-btn-icon" title="Pause">⏸️</button>
+        <button id="btn-end-turn" class="hud-btn-endturn">
+          <span class="endturn-label">⏩ Fin de Tour</span>
+          <div id="hud-timer-track">
+            <div id="hud-timer-bar"></div>
+          </div>
+          <span id="hud-timer-val">30s</span>
+        </button>
+      </div>
     </div>
-    <div id="hud-buttons">
-      <button id="btn-build" class="hud-btn">⚒️ Construire</button>
-      <button id="btn-tech" class="hud-btn">🔬 Recherche</button>
-      <button id="btn-quests" class="hud-btn">📜 Quêtes</button>
-      <button id="btn-save" class="hud-btn">💾 Sauvegarder</button>
-      <button id="btn-pause" class="hud-btn">⏸️ Pause</button>
-      <button id="btn-end-turn" class="hud-btn hud-btn-endturn">⏩ Fin de Tour</button>
-    </div>
-    <div id="hud-timer-wrap">
-      <div id="hud-timer-bar"></div>
-      <span id="hud-timer-label">Tour auto : <span id="hud-timer-val">30s</span></span>
-    </div>
+
+    <!-- Ligne 3 : Rivaux & civilisation -->
+    <div id="hud-rivals"></div>
+
   </div>
 
   <!-- Canvas principal -->
@@ -92,23 +177,88 @@
     <div id="quests-list"></div>
   </div>
 
-  <!-- Interface de combat -->
+  <!-- Panneau Diplomatie -->
+  <div id="diplomacy-panel" class="panel hidden">
+    <div class="panel-header">
+      <h2>🕊️ Diplomatie</h2>
+      <button class="close-btn" data-panel="diplomacy-panel">✕</button>
+    </div>
+    <div id="diplomacy-content" style="padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex:1">
+    </div>
+  </div>
+
+  <!-- Panneau Armée -->
+  <div id="army-panel" class="panel hidden">
+    <div class="panel-header">
+      <h2>⚔️ Armée</h2>
+      <button class="close-btn" data-panel="army-panel">✕</button>
+    </div>
+
+    <!-- Troupes actuelles -->
+    <div class="army-section">
+      <h3 class="section-title" style="padding:10px 16px 4px">Troupes actuelles</h3>
+      <div id="army-list" class="army-list"></div>
+    </div>
+
+    <!-- Attaquer -->
+    <div class="army-section army-attack-wrap">
+      <h3 class="section-title" style="margin-bottom:6px">Attaquer</h3>
+      <div id="army-attack-section" style="display:flex;flex-direction:column;gap:5px"></div>
+    </div>
+
+    <!-- Recruter -->
+    <div class="army-section" style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+      <h3 class="section-title" style="padding:0 0 6px">Recruter</h3>
+      <div id="army-recruit" class="army-recruit"></div>
+    </div>
+  </div>
+
+  <!-- Interface de combat tactique -->
   <div id="combat-ui" class="hidden">
+
+    <!-- Timeline : ordre de passage triée par initiative -->
+    <div id="combat-timeline"></div>
+
+    <!-- Canvas de combat isométrique -->
     <canvas id="combat-canvas"></canvas>
-    <div id="combat-hud">
-      <div id="combat-player-info">
-        <h3>Vos Forces</h3>
-        <div id="player-units-list"></div>
+
+    <!-- Barre du bas : portrait + PA/PM + sorts + contrôles -->
+    <div id="combat-bottom-bar">
+
+      <!-- Panneau unité active -->
+      <div id="active-unit-panel">
+        <div id="active-unit-portrait"></div>
+        <div id="active-unit-vitals">
+          <div class="vital-row">
+            <span class="vital-label">PV</span>
+            <div id="active-hp-track">
+              <div id="active-hp-bar"></div>
+            </div>
+            <span id="active-hp-text"></span>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label">PA</span>
+            <div id="active-ap-bubbles"></div>
+          </div>
+          <div class="vital-row">
+            <span class="vital-label">PM</span>
+            <div id="active-mp-bubbles"></div>
+          </div>
+        </div>
       </div>
+
+      <!-- Barre de sorts -->
+      <div id="combat-spells-bar"></div>
+
+      <!-- Contrôles -->
       <div id="combat-controls">
+        <div id="combat-log"></div>
         <p id="combat-status">Au combat !</p>
-        <button id="btn-end-turn-combat" class="hud-btn">Fin de tour →</button>
-        <button id="btn-retreat" class="hud-btn danger">Battre en retraite</button>
+        <button id="btn-start-combat" class="hud-btn hud-btn-endturn" style="display:none">▶ Commencer !</button>
+        <button id="btn-end-turn-combat" class="hud-btn hud-btn-endturn">Fin de tour →</button>
+        <button id="btn-retreat" class="hud-btn danger">Retraite</button>
       </div>
-      <div id="combat-enemy-info">
-        <h3>Forces Ennemies</h3>
-        <div id="enemy-units-list"></div>
-      </div>
+
     </div>
   </div>
 
@@ -117,6 +267,9 @@
     <div id="minimap-title">Carte</div>
     <canvas id="minimap" width="160" height="160"></canvas>
   </div>
+
+  <!-- Bouton aide flottant -->
+  <button id="btn-help" title="Afficher le guide de jeu">?</button>
 
   <!-- Notifications toast -->
   <div id="notifications"></div>
@@ -134,5 +287,8 @@
   </div>
 
   <script type="module" src="src/main.js"></script>
+  <!-- Ambient Overlay (Day/Night/VFX) -->
+  <div id="ambient-overlay" style="position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;transition:background 2s ease;"></div>
 </body>
+
 </html>

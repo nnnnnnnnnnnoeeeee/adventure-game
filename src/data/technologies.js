@@ -189,6 +189,53 @@ export const TECHNOLOGIES = {
     svgPos: { x: 660, y: 140 },
     effect: 'tradeBonus',
   },
+
+  // ─── ÈRE INDUSTRIELLE ───────────────────────────────────
+  steam_power: {
+    id: 'steam_power', name: 'Machine à Vapeur', era: 'industrial',
+    description: 'Révolution industrielle — débloque usines et chemins de fer.',
+    cost: 130,
+    requires: ['fortifications', 'engineering'],
+    unlocks: ['factory', 'railway'],
+    svgPos: { x: 180, y: 460 },
+    effect: 'productionBonus',
+  },
+  steel_production: {
+    id: 'steel_production', name: 'Acier', era: 'industrial',
+    description: 'Fer de haute qualité, produit 2× plus de fer.',
+    cost: 140,
+    requires: ['advanced_smithing', 'alchemy'],
+    unlocks: ['grand_barracks'],
+    svgPos: { x: 300, y: 460 },
+    effect: 'steelBonus',
+  },
+  electricity: {
+    id: 'electricity', name: 'Électricité', era: 'industrial',
+    description: 'Énergie moderne — débloque laboratoires et usines avancées.',
+    cost: 160,
+    requires: ['astronomy', 'steam_power'],
+    unlocks: ['laboratory'],
+    svgPos: { x: 420, y: 460 },
+    effect: 'researchBonus',
+  },
+  industrialization: {
+    id: 'industrialization', name: 'Industrialisation', era: 'industrial',
+    description: 'Production de masse, toutes les ressources ×1.5.',
+    cost: 150,
+    requires: ['steam_power', 'steel_production'],
+    unlocks: ['wonder_megafactory'],
+    svgPos: { x: 540, y: 460 },
+    effect: 'allProdBonus',
+  },
+  democracy: {
+    id: 'democracy', name: 'Démocratie', era: 'industrial',
+    description: 'Gouvernement éclairé — bonheur +30%, population +20%.',
+    cost: 130,
+    requires: ['law', 'printing'],
+    unlocks: ['parliament'],
+    svgPos: { x: 660, y: 380 },
+    effect: 'democracyBonus',
+  },
 };
 
 export const TECH_LIST = Object.values(TECHNOLOGIES);

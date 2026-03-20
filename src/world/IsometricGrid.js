@@ -3,8 +3,13 @@
  */
 export const TILE_W = 128;
 export const TILE_H = 64;
-export const GRID_COLS = 40;
-export const GRID_ROWS = 40;
+export let GRID_COLS = 70;
+export let GRID_ROWS = 70;
+
+export function setGridSize(cols, rows) {
+  GRID_COLS = cols;
+  GRID_ROWS = rows;
+}
 
 export class IsometricGrid {
   constructor(offsetX = 0, offsetY = 0) {

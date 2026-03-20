@@ -5,6 +5,7 @@ export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
+    this.time = 0;
     this._resize();
     window.addEventListener('resize', this._resize.bind(this));
   }

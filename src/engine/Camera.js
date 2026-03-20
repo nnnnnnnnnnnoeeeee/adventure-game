@@ -6,16 +6,29 @@ export class Camera {
     this.x = 0;
     this.y = 0;
     this.zoom = 1.0;
-    this.minZoom = 0.4;
-    this.maxZoom = 2.0;
+    this.minZoom = 0.08;
+    this.maxZoom = 2.5;
     this.canvasWidth = canvasWidth;
     this.canvasHeight = canvasHeight;
 
-    // Limites du monde (définies après génération)
-    this.worldMinX = -2000;
+    // Limites du monde (mises à jour via updateBounds après génération)
+    this.worldMinX = -6000;
     this.worldMinY = -400;
-    this.worldMaxX = 4000;
-    this.worldMaxY = 2200;
+    this.worldMaxX = 6000;
+    this.worldMaxY = 7000;
+  }
+
+  /** Recalcule les limites du monde selon la taille de la grille */
+  updateBounds(gridCols, gridRows, tileW = 128, tileH = 64, offsetY = 200) {
+    const hw = tileW / 2;
+    const hh = tileH / 2;
+    const pad = 400;
+    this.worldMinX = -(gridRows * hw) - pad;
+    this.worldMaxX =  (gridCols * hw) + pad;
+    this.worldMinY = offsetY - pad;
+    this.worldMaxY = (gridCols + gridRows) * hh + offsetY + pad;
+    // Zoom minimum pour voir toute la carte
+    this.minZoom = Math.min(0.12, this.canvasWidth / (this.worldMaxX - this.worldMinX) * 0.9);
   }
 
   resize(w, h) {
@@ -29,7 +42,7 @@ export class Camera {
   }
 
   zoomAt(mouseX, mouseY, delta) {
-    const zoomFactor = delta > 0 ? 1.1 : 0.9;
+    const zoomFactor = delta > 0 ? 1.15 : 0.87;
     const newZoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom * zoomFactor));
 
     // Zoom centré sur la position souris

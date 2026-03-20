@@ -15,11 +15,9 @@ export class TechTree {
     this.pointsEl = document.getElementById('tech-points');
     this.activeEl = document.getElementById('tech-active');
 
+    this._unsubs = [];
     document.getElementById('btn-tech').addEventListener('click', () => this.toggle());
     document.querySelector('.close-btn[data-panel="tech-panel"]')?.addEventListener('click', () => this.close());
-
-    eventBus.on('research:completed', () => this.render());
-    eventBus.on('research:started',   () => this.render());
   }
 
   toggle() {
@@ -29,12 +27,16 @@ export class TechTree {
 
   open() {
     this.panel.classList.remove('hidden');
+    eventBus.removeGroup(this._unsubs);
+    this._unsubs.push(eventBus.on('research:completed', () => this.render()));
+    this._unsubs.push(eventBus.on('research:started',   () => this.render()));
     this.render();
     eventBus.emit('panel:opened', { id: 'tech-panel' });
   }
 
   close() {
     this.panel.classList.add('hidden');
+    eventBus.removeGroup(this._unsubs);
   }
 
   render() {

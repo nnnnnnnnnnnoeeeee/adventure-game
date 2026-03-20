@@ -21,6 +21,7 @@ export class ResearchSystem {
     let researchDouble = false;
 
     for (const building of buildings) {
+      if (building.owner !== 'player') continue;
       const def = BUILDINGS[building.typeId];
       if (!def) continue;
       if (def.production.research) {
@@ -28,10 +29,10 @@ export class ResearchSystem {
       }
     }
 
-    if (this.acquired.has('writing'))   researchBonus = true;
-    if (this.acquired.has('printing'))  researchDouble = true;
+    if (this.acquired.has('writing')) researchBonus = true;
+    if (this.acquired.has('printing')) researchDouble = true;
 
-    if (researchBonus)  prod = Math.floor(prod * 1.5);
+    if (researchBonus) prod = Math.floor(prod * 1.5);
     if (researchDouble) prod = Math.floor(prod * 2.0);
 
     this.pointsPerTick = Math.max(1, Math.floor(prod));
@@ -51,13 +52,17 @@ export class ResearchSystem {
     return true;
   }
 
+  setCivResearchMult(mult) {
+    this._researchMult = mult || 1;
+  }
+
   /** Tick : avance la recherche active */
   tick() {
     this.points += this.pointsPerTick;
 
     if (this.currentResearch) {
       const tech = TECHNOLOGIES[this.currentResearch];
-      this.progress += this.pointsPerTick;
+      this.progress += this.pointsPerTick * (this._researchMult || 1);
 
       if (this.progress >= tech.cost) {
         this._complete(this.currentResearch);

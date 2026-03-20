@@ -103,6 +103,14 @@ export class InfoPanel {
         this.close();
       });
       this.actionsEl.appendChild(demolishBtn);
+
+      // Rally point hint for military buildings
+      if (def?.category === 'military') {
+        const hint = document.createElement('p');
+        hint.style.cssText = 'font-size:11px;color:var(--muted);margin-top:8px;';
+        hint.textContent = '🚩 Clic droit sur la carte = point de ralliement';
+        this.actionsEl.appendChild(hint);
+      }
     }
 
     eventBus.emit('panel:opened', { id: 'info-panel' });

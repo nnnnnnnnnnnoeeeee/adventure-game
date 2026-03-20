@@ -4,13 +4,15 @@
 import { eventBus } from './EventBus.js';
 
 export class GameLoop {
-  constructor() {
+  constructor(game) {
+    this.game = game;
     this.running = false;
     this.paused = false;
+    this._lastTime = 0; // consistent with _loop usage
     this.lastTime = 0;
     this.turn = 0;
-    this.elapsedReal = 0;    // ms depuis le début
-    this.tickInterval = 30000; // 30 secondes = 1 tick production
+    this.elapsedReal = 0;
+    this.tickInterval = 30000;
     this.lastTickTime = 0;
     this._rafId = null;
     this._updateFn = null;
@@ -39,6 +41,15 @@ export class GameLoop {
 
   _loop(timestamp) {
     if (!this.running) return;
+
+    // Calculate dt for renderer.time
+    const dt = (timestamp - this._lastTime) / 1000;
+    this._lastTime = timestamp;
+
+    if (this.game.renderer) {
+      this.game.renderer.time += dt;
+    }
+
     this._rafId = requestAnimationFrame(this._loop.bind(this));
 
     const delta = Math.min(timestamp - this.lastTime, 100); // cap 100ms
@@ -55,9 +66,17 @@ export class GameLoop {
       }
 
       this._updateFn(delta);
+
+      if (this.game.particles) {
+        this.game.particles.update(delta / 1000);
+      }
     }
 
     this._renderFn(delta);
+
+    if (this.game.particles && this.game.renderer) {
+      this.game.particles.render(this.game.renderer.ctx);
+    }
   }
 
   setTickInterval(ms) {
